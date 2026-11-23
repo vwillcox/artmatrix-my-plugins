@@ -1,7 +1,7 @@
 {
   "name": "Seaside",
-  "version": "0.1.0",
-  "hash": "f1858b9b7d0d",
+  "version": "0.2.0",
+  "hash": "12189fcdf13f",
   "description": "A calm sunny shore: waves lap in over golden sand, which glistens wet and slowly dries. A new scene each time",
   "author": "Vincent Willcox",
   "category": "Scenes",
@@ -22,6 +22,10 @@
     [
       "plugins/seaside/scene.mpy",
       "scene.mpy"
+    ],
+    [
+      "plugins/seaside/sun.mpy",
+      "sun.mpy"
     ],
     [
       "plugins/seaside/tex.bin",

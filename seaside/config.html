@@ -18,4 +18,13 @@
       <label><input type="radio" name="pace" value="calm" {{ "checked" if placeholder.pace == "calm" else "" }}>Calm</label>
     </div>
   </fieldset>
+
+  <fieldset>
+    <legend>Sun</legend>
+    <small>Following the day, the sun rises and sets at your local times, through golden hour and sunset to a night of moon and stars. Where you live comes from the Weather settings, or else your time zone</small>
+    <div class="presets">
+      <label><input type="radio" name="sun" value="midday" {{ "checked" if placeholder.sun_mode == "midday" else "" }}>Always midday</label>
+      <label><input type="radio" name="sun" value="local" {{ "checked" if placeholder.sun_mode == "local" else "" }}>Follow the day where I live</label>
+    </div>
+  </fieldset>
 </form>
