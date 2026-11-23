@@ -1,0 +1,43 @@
+{
+  "name": "Vortex",
+  "version": "0.1.0",
+  "hash": "7f4c1756eab8",
+  "description": "A tube shooter that plays itself: sixteen glowing wireframe tubes, with a pilot from beginner to expert",
+  "author": "Vincent Willcox",
+  "category": "Scenes",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/vortex/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/vortex/art.mpy",
+      "art.mpy"
+    ],
+    [
+      "plugins/vortex/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/vortex/game.mpy",
+      "game.mpy"
+    ],
+    [
+      "plugins/vortex/pilot.mpy",
+      "pilot.mpy"
+    ],
+    [
+      "plugins/vortex/thumbnail.png",
+      "thumbnail.png"
+    ],
+    [
+      "plugins/vortex/tubes.mpy",
+      "tubes.mpy"
+    ],
+    [
+      "plugins/vortex/vec.mpy",
+      "vec.mpy"
+    ]
+  ]
+}

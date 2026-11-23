@@ -1,0 +1,55 @@
+<style>
+  .games { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+  .games td { padding: 0.3em; border-bottom: 1px solid rgba(128, 128, 128, 0.25); vertical-align: top; }
+</style>
+
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Pilot</legend>
+    <small>How often they look round, how much they notice, how well they judge braking and aim, and whether they keep the shockwave and the warp for real trouble. A beginner usually reaches wave 9, average 11, skilled 18, expert about 24</small>
+    <div class="presets">
+      <label><input type="radio" name="skill" value="beginner" {{ "checked" if placeholder.skill == "beginner" else "" }}>Beginner</label>
+      <label><input type="radio" name="skill" value="average" {{ "checked" if placeholder.skill == "average" else "" }}>Average</label>
+      <label><input type="radio" name="skill" value="skilled" {{ "checked" if placeholder.skill == "skilled" else "" }}>Skilled</label>
+      <label><input type="radio" name="skill" value="expert" {{ "checked" if placeholder.skill == "expert" else "" }}>Expert</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Speed</legend>
+    <div class="presets">
+      <label><input type="radio" name="speed" value="normal" {{ "checked" if placeholder.speed == "normal" else "" }}>Normal</label>
+      <label><input type="radio" name="speed" value="fast" {{ "checked" if placeholder.speed == "fast" else "" }}>Fast</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Planet look</legend>
+    <small>A new colour scheme for every planet, or always the same one</small>
+    <div class="presets">
+      <label><input type="radio" name="look" value="varied" {{ "checked" if placeholder.look == "varied" else "" }}>Varied</label>
+      <label><input type="radio" name="look" value="violet" {{ "checked" if placeholder.look == "violet" else "" }}>Violet</label>
+      <label><input type="radio" name="look" value="emerald" {{ "checked" if placeholder.look == "emerald" else "" }}>Emerald</label>
+      <label><input type="radio" name="look" value="ember" {{ "checked" if placeholder.look == "ember" else "" }}>Ember</label>
+      <label><input type="radio" name="look" value="ice" {{ "checked" if placeholder.look == "ice" else "" }}>Ice</label>
+      <label><input type="radio" name="look" value="coral" {{ "checked" if placeholder.look == "coral" else "" }}>Coral</label>
+      <label><input type="radio" name="look" value="acid" {{ "checked" if placeholder.look == "acid" else "" }}>Acid</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Trails</legend>
+    <small>The ship's exhaust leaves a fading trail behind it</small>
+    <div class="presets">
+      <label><input type="radio" name="trails" value="on" {{ "checked" if placeholder.trails else "" }}>On</label>
+      <label><input type="radio" name="trails" value="off" {{ "checked" if not placeholder.trails else "" }}>Off</label>
+    </div>
+  </fieldset>
+
+  <label><input type="checkbox" name="forget" value="yes"> Forget past games
+    <small>The record below is cleared when the settings are saved</small>
+  </label>
+</form>
+
+<h2>Games</h2>
+<table class="games">{{ placeholder.games_rows() }}</table>

@@ -1,0 +1,43 @@
+{
+  "name": "Skyguard",
+  "version": "0.1.0",
+  "hash": "6070ae79b4c7",
+  "description": "A planet-defence shooter that plays itself: guard the settlers on a glowing alien world from raiders, with a pilot from beginner to expert",
+  "author": "Vincent Willcox",
+  "category": "Interactive",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/skyguard/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/skyguard/art.mpy",
+      "art.mpy"
+    ],
+    [
+      "plugins/skyguard/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/skyguard/game.mpy",
+      "game.mpy"
+    ],
+    [
+      "plugins/skyguard/pilot.mpy",
+      "pilot.mpy"
+    ],
+    [
+      "plugins/skyguard/planet.mpy",
+      "planet.mpy"
+    ],
+    [
+      "plugins/skyguard/thumbnail.png",
+      "thumbnail.png"
+    ],
+    [
+      "plugins/skyguard/vec.mpy",
+      "vec.mpy"
+    ]
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Sky March",
+  "version": "1.0.0",
+  "hash": "92af1d09631b",
+  "description": "Marching machines against a ship that plays itself, with a pilot from beginner to expert",
+  "author": "Vincent Willcox",
+  "category": "Scenes",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/sky_march/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/sky_march/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/sky_march/thumbnail.png",
+      "thumbnail.png"
+    ]
+  ]
+}

@@ -1,0 +1,675 @@
+<style>
+  .clip { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; }
+  .clip span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clip button { width: auto; margin: 0; }
+  #preview { display: block; width: 100%; max-width: 16rem; aspect-ratio: 1; image-rendering: pixelated; background: #000; border-radius: var(--radius); margin: 0 0 var(--gap); }
+  #bar { display: block; height: 0.5rem; background: rgba(128, 128, 128, 0.3); border-radius: 0.25rem; overflow: hidden; margin: 0 0 0.5rem; }
+  #bar span { display: block; height: 100%; width: 0; background: var(--accent); }
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--gap); }
+</style>
+
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Order</legend>
+    <div class="presets">
+      <label><input type="radio" name="order" value="in_order" {{ "checked" if placeholder.order == "in_order" else "" }}>In order</label>
+      <label><input type="radio" name="order" value="shuffle" {{ "checked" if placeholder.order == "shuffle" else "" }}>Shuffle</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Each turn on screen</legend>
+    <div class="presets">
+      <label><input type="radio" name="turn" value="resume" {{ "checked" if placeholder.turn == "resume" else "" }}>Carry on</label>
+      <label><input type="radio" name="turn" value="restart" {{ "checked" if placeholder.turn == "restart" else "" }}>Start the clip again</label>
+      <label><input type="radio" name="turn" value="next" {{ "checked" if placeholder.turn == "next" else "" }}>Next clip</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Streaming</legend>
+    <small>On lets amv.py send video from a computer on your network, to port {{ placeholder.PORT }}. It shows instead of the clips while it's being sent.</small>
+    <div class="presets">
+      <label><input type="radio" name="stream" value="on" {{ "checked" if placeholder.stream == "on" else "" }}>On</label>
+      <label><input type="radio" name="stream" value="off" {{ "checked" if placeholder.stream == "off" else "" }}>Off</label>
+    </div>
+  </fieldset>
+</form>
+
+<hr>
+<h3>Clips</h3>
+<small id="room"></small>
+<div id="clips"></div>
+
+<h3>Add a video</h3>
+<small>Pick any video this browser can play. It's shrunk to 128×128 here, without its sound, then sent to {{ placeholder.store_name }}. An .amv file made with amv.py is sent as it is.</small>
+<input type="file" id="picker" accept="video/*,.amv">
+<div class="choices">
+  <label>Start at (seconds)
+    <input type="number" id="start" min="0" step="1" value="0">
+  </label>
+  <label>Length (seconds)
+    <input type="number" id="length" min="1" step="1" value="30">
+  </label>
+  <label>Frames a second
+    <select id="fps">
+      <option value="12">12, smallest</option>
+      <option value="20" selected>20</option>
+      <option value="25">25, smoothest</option>
+    </select>
+  </label>
+  <label>Shape
+    <select id="fit">
+      <option value="fill" selected>Fill, cropping the sides</option>
+      <option value="fit">Fit, with bars</option>
+    </select>
+  </label>
+</div>
+<canvas id="preview" width="128" height="128" hidden></canvas>
+<span id="bar" hidden><span></span></span>
+<small id="status"></small>
+<button type="button" id="add" disabled>Add to the board</button>
+
+<script>
+  // phew ends a template tag at the first pair of closing braces, so this
+  // script never puts two together
+  const ACTION = '/config?plugin={{ plugin }}'
+  const CLIPS = {{ placeholder.clips_json }}
+  const FREE_KB = {{ placeholder.free_kb }}
+  const STORE = "{{ placeholder.store_name }}"
+  const SIZE = 128
+  // the plugin holds a frame in a buffer this big
+  const BIGGEST = 24 * 1024
+  // bytes of a clip in each post. a multiple of 3, so each is whole in base64
+  const PIECE = 96 * 1024
+  const JPEG_QUALITY = 0.8
+
+  const picker = document.getElementById('picker')
+  const addButton = document.getElementById('add')
+  const status = document.getElementById('status')
+  const bar = document.getElementById('bar')
+  const preview = document.getElementById('preview')
+  const startBox = document.getElementById('start')
+  const lengthBox = document.getElementById('length')
+  let busy = false
+
+  const size = (kb) => kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' kB'
+
+  document.getElementById('room').textContent = 'New clips go on ' + STORE + ', which has room for ' + size(FREE_KB) + '.'
+
+  async function post(fields) {
+    try {
+      const response = await fetch(ACTION, { method: 'POST', body: new URLSearchParams(fields), redirect: 'manual' })
+      return response.type === 'opaqueredirect' || response.ok
+    } catch (error) {
+      return false
+    }
+  }
+
+  const list = document.getElementById('clips')
+  if (!CLIPS.length) {
+    list.textContent = 'None yet.'
+  }
+  for (const [path, kb] of CLIPS) {
+    const row = document.createElement('div')
+    row.className = 'clip'
+    const name = document.createElement('span')
+    name.textContent = path.split('/').pop() + ' (' + size(kb) + (path.startsWith('/sd/') ? ', SD card)' : ', on the board)')
+    const remove = document.createElement('button')
+    remove.type = 'button'
+    remove.textContent = 'Delete'
+    remove.addEventListener('click', async () => {
+      if (busy) {
+        return
+      }
+      remove.disabled = true
+      if (await post({ delete: path })) {
+        location.reload()
+      } else {
+        status.textContent = "Couldn't delete it, check the board is connected."
+        remove.disabled = false
+      }
+    })
+    row.append(name, remove)
+    list.append(row)
+  }
+
+  const once = (target, event) => new Promise((resolve, reject) => {
+    target.addEventListener(event, resolve, { once: true })
+    target.addEventListener('error', () => reject(new Error('the video could not be read')), { once: true })
+  })
+
+  const progress = (share, text) => {
+    bar.hidden = false
+    bar.firstElementChild.style.width = Math.round(share * 100) + '%'
+    status.textContent = text
+  }
+
+  picker.addEventListener('change', async () => {
+    const file = picker.files[0]
+    addButton.disabled = !file || busy
+    if (!file || file.name.toLowerCase().endsWith('.amv')) {
+      return
+    }
+    // how long it is, so the length offered is no more than there is
+    const probe = document.createElement('video')
+    probe.preload = 'metadata'
+    probe.src = URL.createObjectURL(file)
+    try {
+      await once(probe, 'loadedmetadata')
+      const whole = Math.floor(probe.duration - Number(startBox.value))
+      if (isFinite(whole) && whole > 0) {
+        lengthBox.value = Math.min(whole, Number(lengthBox.value) || 30)
+        status.textContent = 'This video is ' + Math.round(probe.duration) + ' seconds long.'
+      }
+    } catch (error) {
+      status.textContent = "This browser can't play that video."
+      addButton.disabled = true
+    }
+    URL.revokeObjectURL(probe.src)
+  })
+
+  // a frame the browser hasn't really painted comes out as flat black, which packs
+  // down to a JPEG smaller than this
+  const BLANK_BYTES = 1200
+
+  // waits until the browser has a frame of the video ready to draw, where it can say
+  const painted = (video) => new Promise((resolve) => {
+    const timer = setTimeout(resolve, 250)
+    if (video.requestVideoFrameCallback) {
+      video.requestVideoFrameCallback((now, frame) => {
+        clearTimeout(timer)
+        resolve(frame)
+      })
+    }
+  })
+
+  // a moment for a frame just moved to to be drawn
+  const settled = () => new Promise((resolve) => {
+    const timer = setTimeout(resolve, 100)
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      clearTimeout(timer)
+      resolve()
+    }))
+  })
+
+  // the frame a video is showing, by way of WebGL: a function that draws it to a
+  // canvas of its own and gives that back. null if the browser has no WebGL
+  function lens(video) {
+    const canvas = document.createElement('canvas')
+    const shrink = Math.min(512 / Math.max(video.videoWidth, video.videoHeight), 1)
+    canvas.width = Math.max(Math.round(video.videoWidth * shrink), 1)
+    canvas.height = Math.max(Math.round(video.videoHeight * shrink), 1)
+    const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true })
+    if (!gl) {
+      return null
+    }
+    const build = (kind, text) => {
+      const shader = gl.createShader(kind)
+      gl.shaderSource(shader, text)
+      gl.compileShader(shader)
+      return shader
+    }
+    const program = gl.createProgram()
+    gl.attachShader(program, build(gl.VERTEX_SHADER, 'attribute vec2 at; varying vec2 uv; void main() { uv = at * 0.5 + 0.5; gl_Position = vec4(at, 0.0, 1.0); }'))
+    gl.attachShader(program, build(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec2 uv; uniform sampler2D frame; void main() { gl_FragColor = texture2D(frame, uv); }'))
+    gl.linkProgram(program)
+    gl.useProgram(program)
+    // one triangle that covers the canvas
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    const at = gl.getAttribLocation(program, 'at')
+    gl.enableVertexAttribArray(at)
+    gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0)
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+    gl.viewport(0, 0, canvas.width, canvas.height)
+    return () => {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      return canvas
+    }
+  }
+
+  // ffmpeg built to run in a browser, for one whose own video player won't let a
+  // page have its frames. fetched only when it's needed, and kept by the browser
+  const FFMPEG = 'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/'
+  const FFMPEG_CORE = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/'
+  // the most video it's given, as it holds the whole file in memory
+  const FFMPEG_MOST = 400 * 1024 * 1024
+  // it's stopped if it takes longer than this, in ms
+  const FFMPEG_PATIENCE = 10 * 60 * 1000
+
+  // a file from another site as a URL of this page's own, which a worker may be made from
+  async function fetched(url, type, said) {
+    const response = await fetch(url)
+    if (!response.ok) {
+      throw new Error('the converter could not be fetched')
+    }
+    const whole = Number(response.headers.get('Content-Length')) || 0
+    const reader = response.body.getReader()
+    const pieces = []
+    let got = 0
+    for (;;) {
+      const next = await reader.read()
+      if (next.done) {
+        break
+      }
+      pieces.push(next.value)
+      got += next.value.length
+      if (said && whole) {
+        progress(got / whole * 0.2, 'Fetching a converter, once: ' + size(got >> 10) + ' of ' + size(whole >> 10))
+      }
+    }
+    return URL.createObjectURL(new Blob(pieces, { type: type }))
+  }
+
+  let converter = null
+  async function loadConverter() {
+    if (converter) {
+      return converter
+    }
+    progress(0, 'Fetching a converter, once')
+    if (!window.FFmpegWASM) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = FFMPEG + 'ffmpeg.js'
+        script.onload = resolve
+        script.onerror = () => reject(new Error('the converter could not be fetched. is the phone online?'))
+        document.head.append(script)
+      })
+    }
+    const made = new window.FFmpegWASM.FFmpeg()
+    await made.load({
+      classWorkerURL: await fetched(FFMPEG + '814.ffmpeg.js', 'text/javascript'),
+      coreURL: await fetched(FFMPEG_CORE + 'ffmpeg-core.js', 'text/javascript'),
+      wasmURL: await fetched(FFMPEG_CORE + 'ffmpeg-core.wasm', 'application/wasm', true),
+    })
+    // its first job stalls a second in if it's still going, and no later one does.
+    // so the first is one that's over at once
+    await made.exec(['-version'])
+    converter = made
+    return made
+  }
+
+  // an .amv from a header's worth of facts and its JPEGs
+  function pack(fps, jpegs) {
+    let bytes = 12
+    let biggest = 0
+    for (const jpeg of jpegs) {
+      bytes += jpeg.length + 2
+      biggest = Math.max(biggest, jpeg.length)
+    }
+    const clip = new Uint8Array(bytes)
+    const header = new DataView(clip.buffer)
+    clip.set([65, 77, 86, 49])
+    header.setUint16(4, fps * 100, true)
+    header.setUint16(6, biggest, true)
+    header.setUint32(8, jpegs.length, true)
+    let at = 12
+    for (const jpeg of jpegs) {
+      clip[at] = jpeg.length & 255
+      clip[at + 1] = jpeg.length >> 8
+      clip.set(jpeg, at + 2)
+      at += jpeg.length + 2
+    }
+    return clip
+  }
+
+  // the video as an .amv by ffmpeg, without the browser's player
+  async function convertApart(file, fps, fill, start, length) {
+    if (file.size > FFMPEG_MOST) {
+      throw new Error("this browser won't give a page its video frames, and the video is too big to convert another way here. trim it first, or use another browser")
+    }
+    const ffmpeg = await loadConverter()
+    const total = Math.floor(length * fps)
+    const said = (event) => {
+      progress(0.2 + Math.min(Math.max(event.progress, 0), 1) * 0.3, 'Shrinking it, the slow way for this browser')
+    }
+    ffmpeg.on('progress', said)
+    const shape = fill
+      ? 'scale=' + SIZE + ':' + SIZE + ':force_original_aspect_ratio=increase:flags=lanczos,crop=' + SIZE + ':' + SIZE
+      : 'scale=' + SIZE + ':' + SIZE + ':force_original_aspect_ratio=decrease:flags=lanczos,pad=' + SIZE + ':' + SIZE + ':(ow-iw)/2:(oh-ih)/2'
+    let made
+    try {
+      progress(0.2, 'Shrinking it, the slow way for this browser')
+      await ffmpeg.writeFile('in', new Uint8Array(await file.arrayBuffer()))
+      const code = await ffmpeg.exec(['-ss', String(start), '-i', 'in', '-t', String(length), '-an', '-vf', 'fps=' + fps + ',' + shape,
+        '-pix_fmt', 'yuvj420p', '-q:v', '5', '-c:v', 'mjpeg', '-f', 'mjpeg', 'out'], FFMPEG_PATIENCE)
+      if (code !== 0) {
+        throw new Error('the converter could not read that video')
+      }
+      made = await ffmpeg.readFile('out')
+    } finally {
+      ffmpeg.off('progress', said)
+      for (const name of ['in', 'out']) {
+        try {
+          await ffmpeg.deleteFile(name)
+        } catch (error) {
+          // it was never made
+        }
+      }
+    }
+    // each JPEG runs from its start marker to its end marker
+    const jpegs = []
+    const limit = FREE_KB * 1024
+    let bytes = 12
+    let from = -1
+    for (let at = 0; at + 1 < made.length; at++) {
+      if (made[at] !== 255) {
+        continue
+      }
+      if (made[at + 1] === 0xd8 && from < 0) {
+        from = at
+      } else if (made[at + 1] === 0xd9 && from >= 0) {
+        const jpeg = made.subarray(from, at + 2)
+        from = -1
+        if (jpeg.length > BIGGEST) {
+          continue
+        }
+        if (bytes + jpeg.length + 2 > limit || jpegs.length >= total) {
+          break
+        }
+        jpegs.push(jpeg)
+        bytes += jpeg.length + 2
+      }
+    }
+    if (!jpegs.length) {
+      throw new Error('no frames could be taken from it')
+    }
+    return pack(fps, jpegs)
+  }
+
+  // the video as an .amv: a header, then each frame as its length and a JPEG
+  async function convert(file) {
+    const fps = Number(document.getElementById('fps').value)
+    const fill = document.getElementById('fit').value === 'fill'
+    const start = Math.max(Number(startBox.value) || 0, 0)
+    const video = document.createElement('video')
+    video.muted = true
+    video.playsInline = true
+    video.preload = 'auto'
+    // on the page and in plain view while it's worked on. a phone's browser only
+    // decodes a video it is really showing, and gives black frames for one it isn't
+    video.style.cssText = 'display: block; width: 8rem; height: 8rem; object-fit: cover; background: #000; border-radius: var(--radius); margin: 0 0 var(--gap)'
+    preview.before(video)
+    video.src = URL.createObjectURL(file)
+    try {
+      await once(video, 'loadeddata')
+      const length = Math.min(Number(lengthBox.value) || 30, video.duration - start)
+      const total = Math.floor(length * fps)
+      if (!(total > 0)) {
+        throw new Error('there is nothing to take from there')
+      }
+      const context = preview.getContext('2d', { willReadFrequently: true })
+      context.imageSmoothingQuality = 'high'
+      // a browser guarding against fingerprinting hands back a scrambled picture in
+      // place of what was drawn. a flat colour that doesn't come back flat shows it
+      context.fillStyle = 'rgb(20, 200, 90)'
+      context.fillRect(0, 0, SIZE, SIZE)
+      const back = context.getImageData(0, 0, SIZE, SIZE).data
+      for (let at = 0; at < back.length; at += 4) {
+        if (back[at] !== 20 || back[at + 1] !== 200 || back[at + 2] !== 90) {
+          throw new Error("this browser's fingerprinting protection scrambles pictures taken from a page. allow this site to use canvas data, or turn that protection off for it, and try again")
+        }
+      }
+      preview.hidden = false
+      const limit = FREE_KB * 1024
+      let parts = []
+      let bytes = 12
+      let biggest = 0
+      let blank = 0
+      let full = false
+
+      // ways to get at the frame the video is showing. drawing the video itself is
+      // the plain one, but Firefox on Android gives black for that, so it can also go
+      // by way of WebGL, or be asked for as a bitmap
+      const throughLens = lens(video)
+      const sources = {
+        direct: async () => video,
+        webgl: throughLens && (async () => throughLens()),
+        bitmap: window.createImageBitmap && (async () => createImageBitmap(video)),
+      }
+      let source = sources.direct
+
+      // the frame showing, as a 128x128 JPEG: the middle square of it, or all of it
+      // with bars
+      const shot = async () => {
+        const picture = await source()
+        const wide = picture.videoWidth || picture.width
+        const high = picture.videoHeight || picture.height
+        const short = Math.min(wide, high)
+        const scale = SIZE / Math.max(wide, high)
+        context.fillStyle = '#000'
+        context.fillRect(0, 0, SIZE, SIZE)
+        if (fill) {
+          context.drawImage(picture, (wide - short) / 2, (high - short) / 2, short, short, 0, 0, SIZE, SIZE)
+        } else {
+          context.drawImage(picture, (SIZE - wide * scale) / 2, (SIZE - high * scale) / 2, wide * scale, high * scale)
+        }
+        if (picture.close) {
+          picture.close()
+        }
+        const blob = await new Promise((resolve) => preview.toBlob(resolve, 'image/jpeg', JPEG_QUALITY))
+        return new Uint8Array(await blob.arrayBuffer())
+      }
+
+      // adds the frame showing. false once there's no more room
+      const take = async (index) => {
+        const jpeg = await shot()
+        if (jpeg.length > BIGGEST) {
+          return true
+        }
+        if (bytes + jpeg.length + 2 > limit) {
+          full = true
+          return false
+        }
+        parts.push(new Uint8Array([jpeg.length & 255, jpeg.length >> 8]), jpeg)
+        bytes += jpeg.length + 2
+        biggest = Math.max(biggest, jpeg.length)
+        blank += jpeg.length < BLANK_BYTES ? 1 : 0
+        if (index % 5 === 0) {
+          progress(index / total * 0.5, 'Shrinking it: ' + Math.round(index / fps) + ' of ' + Math.round(length) + ' seconds, ' + size(bytes >> 10) + ' so far')
+        }
+        return true
+      }
+      const count = () => parts.length / 2
+
+      // some browsers only decode a video once it has played
+      try {
+        await video.play()
+        video.pause()
+      } catch (error) {
+        // it can still be stepped through
+      }
+
+      // settles on the first way that gives a picture, looking at three places in
+      // the part wanted, in case one of them really is black
+      const tried = []
+      const choose = async () => {
+        const names = window.VIDEO_PLAYER_DRAW ? [window.VIDEO_PLAYER_DRAW] : ['direct', 'webgl', 'bitmap']
+        for (const name of names) {
+          if (!sources[name]) {
+            continue
+          }
+          source = sources[name]
+          tried.push(name)
+          for (const share of [0.5, 0.25, 0.75]) {
+            try {
+              video.currentTime = start + length * share
+              await once(video, 'seeked')
+              await video.play()
+              // a few frames in, so it's surely on screen
+              await painted(video)
+              await painted(video)
+              await painted(video)
+              if ((await shot()).length >= BLANK_BYTES) {
+                video.pause()
+                return
+              }
+              video.pause()
+              if ((await shot()).length >= BLANK_BYTES) {
+                return
+              }
+            } catch (error) {
+              break
+            }
+          }
+        }
+        source = sources.direct
+      }
+      if (window.VIDEO_PLAYER_DRAW === 'ffmpeg') {
+        return await convertApart(file, fps, fill, start, length)
+      }
+      progress(0, 'Looking at the video')
+      await choose()
+      if (source === sources.direct && tried.length > 1) {
+        // no way gave a picture where it looked, so don't spend time on them all again
+        video.pause()
+        video.style.display = 'none'
+        return await convertApart(file, fps, fill, start, length)
+      }
+
+      const fresh = () => {
+        parts = []
+        bytes = 12
+        biggest = 0
+        blank = 0
+        full = false
+      }
+      const allBlank = () => count() > 0 && blank === count()
+
+      // plays it, taking each frame that's due as it passes
+      const playThrough = async () => {
+        fresh()
+        video.currentTime = start
+        await once(video, 'seeked')
+        let ended = false
+        video.addEventListener('ended', () => {
+          ended = true
+        }, { once: true })
+        await video.play()
+        while (!ended && count() < total) {
+          const frame = await painted(video)
+          const time = frame && frame.mediaTime !== undefined ? frame.mediaTime : video.currentTime
+          if (time >= start + length) {
+            break
+          }
+          if (time < start + count() / fps) {
+            continue
+          }
+          // held still while it's packed, so no frames go by untaken
+          video.pause()
+          const more = await take(count())
+          if (!more) {
+            break
+          }
+          await video.play()
+        }
+        video.pause()
+      }
+
+      // moves it to each frame's time in turn, and takes what shows
+      const stepThrough = async () => {
+        fresh()
+        for (let index = 0; index < total; index++) {
+          video.currentTime = start + index / fps
+          await once(video, 'seeked')
+          await settled()
+          if (!await take(index)) {
+            break
+          }
+        }
+      }
+
+      // playing is quicker and what browsers do best, but only those that say when
+      // each frame is painted can keep up with it. the other way is tried if one
+      // gives nothing but blank frames
+      const ways = video.requestVideoFrameCallback ? [playThrough, stepThrough] : [stepThrough, playThrough]
+      if (window.VIDEO_PLAYER_WAY === 'step') {
+        ways.reverse()
+      }
+      // a window that's hidden or behind another isn't told about most frames, and
+      // playing then catches only a few of them. stepping doesn't mind
+      const tooFew = () => !full && count() < total * 0.9
+      await ways[0]()
+      if (allBlank() || tooFew()) {
+        await ways[1]()
+      }
+      if (allBlank()) {
+        // the browser plays it but won't let a page have the frames, as Firefox on
+        // Android won't. so it's decoded here without the browser's help
+        video.pause()
+        video.style.display = 'none'
+        return await convertApart(file, fps, fill, start, length)
+      }
+
+      if (!count()) {
+        throw new Error(full ? 'there is no room for it on ' + STORE : 'no frames could be taken from it')
+      }
+      const jpegs = []
+      for (let at = 1; at < parts.length; at += 2) {
+        jpegs.push(parts[at])
+      }
+      return pack(fps, jpegs)
+    } finally {
+      URL.revokeObjectURL(video.src)
+      video.remove()
+    }
+  }
+
+  function base64url(bytes) {
+    let text = ''
+    for (let at = 0; at < bytes.length; at += 0x8000) {
+      text += String.fromCharCode.apply(null, bytes.subarray(at, at + 0x8000))
+    }
+    return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  }
+
+  // a piece at a time. each post makes main.py reload the plugin, so they go in turn
+  async function send(clip, name, from) {
+    for (let at = 0; at < clip.length; at += PIECE) {
+      const piece = clip.subarray(at, at + PIECE)
+      const fields = { name: name, at: at, chunk: base64url(piece) }
+      if (at + PIECE >= clip.length) {
+        fields.last = '1'
+      }
+      let sent = false
+      for (let attempt = 0; attempt < 4 && !sent; attempt++) {
+        sent = await post(fields)
+      }
+      if (!sent) {
+        throw new Error('the board stopped answering')
+      }
+      progress(from + (1 - from) * (at + piece.length) / clip.length, 'Sending it: ' + size((at + piece.length) >> 10) + ' of ' + size(clip.length >> 10))
+    }
+  }
+
+  addButton.addEventListener('click', async () => {
+    const file = picker.files[0]
+    if (!file || busy) {
+      return
+    }
+    busy = true
+    addButton.disabled = true
+    try {
+      const ready = file.name.toLowerCase().endsWith('.amv')
+      const clip = ready ? new Uint8Array(await file.arrayBuffer()) : await convert(file)
+      if (clip.length > FREE_KB * 1024) {
+        throw new Error('it is ' + size(clip.length >> 10) + ', and there is only room for ' + size(FREE_KB))
+      }
+      const name = (file.name.replace(/\.[^.]*$/, '').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 40) || 'clip') + '.amv'
+      await send(clip, name, ready ? 0 : 0.5)
+      status.textContent = 'Added.'
+      location.reload()
+    } catch (error) {
+      status.textContent = "Couldn't add it: " + error.message + '.'
+      busy = false
+      addButton.disabled = false
+    }
+  })
+</script>

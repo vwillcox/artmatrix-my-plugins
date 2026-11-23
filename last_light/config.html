@@ -1,0 +1,53 @@
+<style>
+  .games { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+  .games td { padding: 0.3em; border-bottom: 1px solid rgba(128, 128, 128, 0.25); vertical-align: top; }
+</style>
+
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Pilot</legend>
+    <small>How soon they spot what's falling, how well they judge where it will be, whether they look for places that catch several at once, and how carefully they spend their flares. A beginner usually lasts about 8 waves, average 11, skilled 19, expert about 28</small>
+    <div class="presets">
+      <label><input type="radio" name="skill" value="beginner" {{ "checked" if placeholder.skill == "beginner" else "" }}>Beginner</label>
+      <label><input type="radio" name="skill" value="average" {{ "checked" if placeholder.skill == "average" else "" }}>Average</label>
+      <label><input type="radio" name="skill" value="skilled" {{ "checked" if placeholder.skill == "skilled" else "" }}>Skilled</label>
+      <label><input type="radio" name="skill" value="expert" {{ "checked" if placeholder.skill == "expert" else "" }}>Expert</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Pace</legend>
+    <div class="presets">
+      <label><input type="radio" name="pace" value="calm" {{ "checked" if placeholder.pace == "calm" else "" }}>Calm</label>
+      <label><input type="radio" name="pace" value="normal" {{ "checked" if placeholder.pace == "normal" else "" }}>Normal</label>
+      <label><input type="radio" name="pace" value="fierce" {{ "checked" if placeholder.pace == "fierce" else "" }}>Fierce</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Glow</legend>
+    <small>Long glowing trails behind everything that moves, and rings that echo as they fade</small>
+    <div class="presets">
+      <label><input type="radio" name="glow" value="on" {{ "checked" if placeholder.glow else "" }}>On</label>
+      <label><input type="radio" name="glow" value="off" {{ "checked" if not placeholder.glow else "" }}>Off</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Sky</legend>
+    <small>Every wave brings a new sky colour, from this set</small>
+    <div class="presets">
+      <label><input type="radio" name="sky" value="mixed" {{ "checked" if placeholder.sky == "mixed" else "" }}>All</label>
+      <label><input type="radio" name="sky" value="night" {{ "checked" if placeholder.sky == "night" else "" }}>Night blues</label>
+      <label><input type="radio" name="sky" value="dusk" {{ "checked" if placeholder.sky == "dusk" else "" }}>Dusk</label>
+      <label><input type="radio" name="sky" value="aurora" {{ "checked" if placeholder.sky == "aurora" else "" }}>Aurora</label>
+    </div>
+  </fieldset>
+
+  <label><input type="checkbox" name="forget" value="yes"> Forget past games
+    <small>The record below is cleared when the settings are saved</small>
+  </label>
+</form>
+
+<h2>Games</h2>
+<table class="games">{{ placeholder.games_rows() }}</table>

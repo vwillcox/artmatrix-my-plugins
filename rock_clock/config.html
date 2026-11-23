@@ -1,0 +1,39 @@
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Clock</legend>
+    <div class="presets">
+      <label><input type="radio" name="hours" value="24" {{ "checked" if not placeholder.twelve else "" }}>24-hour</label>
+      <label><input type="radio" name="hours" value="12" {{ "checked" if placeholder.twelve else "" }}>12-hour</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Look</legend>
+    <small>Neon colours, or all white like an old vector arcade screen</small>
+    <div class="presets">
+      <label><input type="radio" name="look" value="neon" {{ "checked" if placeholder.look == "neon" else "" }}>Neon</label>
+      <label><input type="radio" name="look" value="white" {{ "checked" if placeholder.look == "white" else "" }}>White</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Rocks</legend>
+    <small>How many rocks drift about for the ship to clear</small>
+    <div class="presets">
+      <label><input type="radio" name="rocks" value="calm" {{ "checked" if placeholder.rocks == "calm" else "" }}>Calm</label>
+      <label><input type="radio" name="rocks" value="some" {{ "checked" if placeholder.rocks == "some" else "" }}>Some</label>
+      <label><input type="radio" name="rocks" value="lots" {{ "checked" if placeholder.rocks == "lots" else "" }}>Lots</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Trails</legend>
+    <small>Moving lines leave a fading glow behind them</small>
+    <div class="presets">
+      <label><input type="radio" name="glow" value="on" {{ "checked" if placeholder.glow else "" }}>On</label>
+      <label><input type="radio" name="glow" value="off" {{ "checked" if not placeholder.glow else "" }}>Off</label>
+    </div>
+  </fieldset>
+</form>
+
+<p><small>Each minute the ship shoots the changing digit apart as the minute turns, and the pieces rebuild as the new time. Before each hour a saucer comes to fight it; its blast on the hour breaks the whole time. The minute and hour only play out while the clock is on screen.</small></p>

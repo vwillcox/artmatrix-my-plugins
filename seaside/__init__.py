@@ -1,0 +1,250 @@
+# Seaside: a calm shore in the sun. Small waves roll in, break and run up golden sand in a
+# lacy line of foam, then slide back, leaving the sand dark and glossy to dry slowly in
+# the glare. A new scene each time it comes on screen: the sun, the sky, the colour of the
+# sea and sand, the shape of the shore and the waves, and sometimes a headland, an islet,
+# a sail or a gull. Nothing to read, just the place.
+#
+# Only what moves is drawn each frame (the sea, the shore band and two little sprites);
+# the sky and dry sand are built once per scene, a step a frame, and the next scene is
+# built in the background while this one shows.
+import gc
+import json
+import sys
+import time
+
+from plugin_config import plugin_config
+
+NAME = "seaside"
+CHANGES = {"visit": 0, "5": 5, "15": 15, "60": 60}  # minutes; 0: each time it comes on
+PACES = ("normal", "calm")
+
+cfg = plugin_config(NAME, {
+    "change": "visit",  # when to move to a new scene
+    "pace": "normal",  # how slowly the waves come in
+})
+scene_change = str(cfg["change"]) if str(cfg["change"]) in CHANGES else "visit"
+change = CHANGES[scene_change]
+pace = cfg["pace"] if cfg["pace"] in PACES else "normal"
+
+STAGES = ("kern", "scene", "tex", "tex", "tex", "tex", "a", "b")
+FADE = 14  # frames to fade out, and in, when the scene changes on screen
+BACK = 1500  # ms without a frame that means it went off screen and came back
+
+TEX = None
+K = None
+S = None
+loading = 0
+scenes = []
+cur = None  # the scene showing
+nxt = None  # the one being built for next time
+gen = None  # building nxt (or the very first scene)
+last = None
+last_screen = None
+shown_at = 0
+fade = 0
+slow_us = 0  # how long frames are taking, smoothed
+idle = 0  # frames since a step of the next scene
+sprites = [0, 0, 0, 0]  # where the gull and sail were drawn, to put the picture back
+crashes = []
+
+
+def part(name):
+    return __import__(__name__ + "/" + name)
+
+
+def load(step):
+    global K, S, TEX
+    what = STAGES[step]
+    if what == "kern":
+        K = part("kern")
+    elif what == "scene":
+        S = part("scene")
+        TEX = bytearray(65536)
+    elif what == "tex":
+        k = step - 2
+        with open(__name__ + "/tex.bin", "rb") as f:
+            f.seek(k * 16384)
+            f.readinto(memoryview(TEX)[k * 16384:(k + 1) * 16384])
+        if k == 3:
+            S.setup(K, TEX)
+    else:
+        scenes.append(S.Scene())
+    gc.collect()
+
+
+def update():
+    # a crash is written to a log and the scenes start over, unless it keeps happening,
+    # when it's passed on to the firmware
+    global cur, nxt, gen, fade
+    try:
+        run()
+    except Exception as e:
+        now = time.ticks_ms()
+        recent = [t for t in crashes if time.ticks_diff(now, t) < 120000]
+        recent.append(now)
+        crashes[:] = recent
+        try:
+            with open(__name__ + "/errors.txt", "a") as f:
+                f.write("--- crash %d\n" % len(recent))
+                sys.print_exception(e, f)
+        except Exception:
+            pass
+        if len(recent) > 3:
+            raise
+        cur = nxt = gen = None
+        fade = 0
+
+
+def swap():
+    # show the scene built in the background, and start building another
+    global cur, nxt, gen, shown_at
+    cur, nxt = nxt, cur
+    cur.start(pace)
+    gen = nxt.build(pace)
+    shown_at = time.ticks_ms()
+
+
+def run():
+    global loading, cur, nxt, gen, last, last_screen, fade, shown_at, slow_us, idle
+    now = time.ticks_ms()
+    t0 = time.ticks_us()
+    if loading < len(STAGES):
+        load(loading)
+        loading += 1
+        screen.pen = color.black
+        screen.clear()
+        last = now
+        return
+    gap = time.ticks_diff(now, last) if last is not None else 100000
+    last = now
+    fb = memoryview(screen)
+
+    if cur is None:
+        # the first scene, built while it shows
+        first = scenes[0]
+        if gen is None:
+            gen = first.build(pace)
+        try:
+            next(gen)
+            fb[:] = memoryview(first.bg)
+            return
+        except StopIteration:
+            pass
+        cur, nxt = first, scenes[1]
+        cur.start(pace)
+        gen = nxt.build(pace)
+        shown_at = now
+        gap = 100000
+        fade = 0
+
+    back = gap > BACK
+    if back and fade == 0 and change == 0 and nxt.ready:
+        swap()
+    if fade == 0 and change and nxt.ready and time.ticks_diff(now, shown_at) > change * 60000:
+        fade = -FADE
+    if fade < 0:
+        # fading out to change scene on screen
+        screen.pen = color.rgb(0, 0, 0, 64)
+        screen.shape(shape.rectangle(0, 0, 128, 128))
+        fade += 1
+        if fade == 0:
+            swap()
+            fade = FADE
+        return
+
+    dt = gap if gap < 100 else 33
+    c = cur
+    T = c.T
+    c.step(dt)
+    moved = c.clouds_move(dt)
+    bg = memoryview(c.bg)
+    full = back or fade > 0 or screen is not last_screen or not K.same(fb, bg, 127 * 128 + 2)
+    last_screen = screen
+    if full:
+        fb[:] = bg
+    else:
+        K.copy_rect(fb, bg, sprites[0] - 4, sprites[1] - 3, 9, 6)
+        K.copy_rect(fb, bg, sprites[2] - 1, sprites[3] - 7, 5, 8)
+        if moved:
+            fb[c.cy0 * 512:c.cy1 * 512] = bg[c.cy0 * 512:c.cy1 * 512]
+    T[K.P + K.P_FULL] = 1 if full else 0
+    K.fronts(T, c.st, TEX)
+    K.water(fb, bg, c.st, T, TEX)
+    extras(c, fb, dt)
+    if fade > 0:
+        fade -= 1
+        screen.pen = color.rgb(0, 0, 0, 255 * fade // FADE)
+        screen.shape(shape.rectangle(0, 0, 128, 128))
+    # if frames run long, rows of water are drawn on alternate frames: first the deep
+    # water's, then all of them
+    took = time.ticks_diff(time.ticks_us(), t0)
+    slow_us = (slow_us * 7 + took) >> 3
+    level = T[K.P + K.P_SKIP]
+    if slow_us > 18000 and level < 2:
+        T[K.P + K.P_SKIP] = level + 1
+        slow_us = 14000
+    elif slow_us < 10000 and level > 0:
+        T[K.P + K.P_SKIP] = level - 1
+        slow_us = 14000
+    # a step of the next scene when this frame left time for one, or it's been a while
+    idle += 1
+    if gen is not None and (took < 9000 and idle > 1 or idle > 6):
+        idle = 0
+        try:
+            next(gen)
+        except StopIteration:
+            gen = None
+
+
+def extras(c, fb, dt):
+    # a sail far out, and now and then a gull gliding over
+    T = c.T
+    H = c.H
+    sprites[0] = sprites[1] = sprites[2] = sprites[3] = -100
+    if c.has_sail:
+        c.sail_x += c.sail_v * dt
+        if c.sail_x < -4000 * 16:
+            c.sail_x = 132000 * 16
+        elif c.sail_x > 132000 * 16:
+            c.sail_x = -4000 * 16
+        x = c.sail_x // 16000
+        K.sprite(fb, c.sail_px, x, H)
+        K.sprite(fb, c.hull_px, x, H)
+        sprites[2] = x
+        sprites[3] = H
+    if not c.has_gull:
+        return
+    if c.gull_at is None:
+        c.gull_wait -= dt
+        if c.gull_wait > 0:
+            return
+        right = c.frame & 1
+        c.gull_at = [132000 if right else -5000, 6 + c.frame % max(1, H - 16), -1 if right else 1, 0]
+    g = c.gull_at
+    g[3] += dt
+    g[0] += g[2] * dt * 5  # 1/1000 px: 5 px a second
+    t = g[3]
+    bob = (T[K.SINE + ((t >> 5) & 255)] * 3) >> 11
+    flap = 0
+    cycle = t % 9000
+    if cycle < 1500:
+        flap = (1, 0, 2, 0)[(cycle // 180) & 3]
+    x = g[0] // 1000
+    y = g[1] + bob
+    K.sprite(fb, c.gull_px[flap], x, y)
+    sprites[0] = x
+    sprites[1] = y
+    if x < -6 or x > 134:
+        c.gull_at = None
+        c.gull_wait = 15000 + (c.frame * 7919) % 30000
+
+
+# ---------------------------------------------------------------- the settings page
+def process_config(form):
+    out = {}
+    value = form.get("change", cfg["change"])
+    out["change"] = value if value in CHANGES else "visit"
+    value = form.get("pace", cfg["pace"])
+    out["pace"] = value if value in PACES else "normal"
+    with open(__name__ + "/config.json", "w") as f:
+        json.dump(out, f)

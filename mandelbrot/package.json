@@ -1,0 +1,27 @@
+{
+  "name": "Mandelbrot",
+  "version": "1.0.0",
+  "hash": "fd4fba9f2af8",
+  "description": "Dives deep into the Mandelbrot set as its colours flow",
+  "author": "Vincent Willcox",
+  "category": "Visualisations",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/mandelbrot/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/mandelbrot/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/mandelbrot/kernel.py",
+      "kernel.py"
+    ],
+    [
+      "plugins/mandelbrot/thumbnail.png",
+      "thumbnail.png"
+    ]
+  ]
+}

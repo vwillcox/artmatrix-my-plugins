@@ -1,0 +1,21 @@
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>New scene</legend>
+    <small>Each scene is a different stretch of shore: the sun, the sky, the colour of the sea and sand, the waves, and sometimes a headland, an islet, a sail or a gull. A timed change fades out and back in</small>
+    <div class="presets">
+      <label><input type="radio" name="change" value="visit" {{ "checked" if placeholder.scene_change == "visit" else "" }}>Each time it comes on</label>
+      <label><input type="radio" name="change" value="5" {{ "checked" if placeholder.scene_change == "5" else "" }}>Every 5 minutes</label>
+      <label><input type="radio" name="change" value="15" {{ "checked" if placeholder.scene_change == "15" else "" }}>Every 15 minutes</label>
+      <label><input type="radio" name="change" value="60" {{ "checked" if placeholder.scene_change == "60" else "" }}>Every hour</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Waves</legend>
+    <small>Normal brings a wave in about every 7 seconds, calm about every 10, each running up the sand more slowly</small>
+    <div class="presets">
+      <label><input type="radio" name="pace" value="normal" {{ "checked" if placeholder.pace == "normal" else "" }}>Normal</label>
+      <label><input type="radio" name="pace" value="calm" {{ "checked" if placeholder.pace == "calm" else "" }}>Calm</label>
+    </div>
+  </fieldset>
+</form>

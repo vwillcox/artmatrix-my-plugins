@@ -1,0 +1,51 @@
+<style>
+  .games { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+  .games td { padding: 0.3em; border-bottom: 1px solid rgba(128, 128, 128, 0.25); vertical-align: top; }
+</style>
+
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Pilot</legend>
+    <small>How well the robot finds its way, aims, dodges and saves its charge. A beginner gets lost and often falls to the press-walker; an expert goes round the levels again and again</small>
+    <div class="presets">
+      <label><input type="radio" name="skill" value="beginner" {{ "checked" if placeholder.skill == "beginner" else "" }}>Beginner</label>
+      <label><input type="radio" name="skill" value="average" {{ "checked" if placeholder.skill == "average" else "" }}>Average</label>
+      <label><input type="radio" name="skill" value="skilled" {{ "checked" if placeholder.skill == "skilled" else "" }}>Skilled</label>
+      <label><input type="radio" name="skill" value="expert" {{ "checked" if placeholder.skill == "expert" else "" }}>Expert</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Pace</legend>
+    <div class="presets">
+      <label><input type="radio" name="pace" value="slow" {{ "checked" if placeholder.pace == "slow" else "" }}>Slow</label>
+      <label><input type="radio" name="pace" value="normal" {{ "checked" if placeholder.pace == "normal" else "" }}>Normal</label>
+      <label><input type="radio" name="pace" value="fast" {{ "checked" if placeholder.pace == "fast" else "" }}>Fast</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Glow</legend>
+    <small>How much light the molten metal, furnaces and panels throw on the walls</small>
+    <div class="presets">
+      <label><input type="radio" name="glow" value="dim" {{ "checked" if placeholder.glow == "dim" else "" }}>Dim</label>
+      <label><input type="radio" name="glow" value="normal" {{ "checked" if placeholder.glow == "normal" else "" }}>Normal</label>
+      <label><input type="radio" name="glow" value="bright" {{ "checked" if placeholder.glow == "bright" else "" }}>Bright</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Level order</legend>
+    <div class="presets">
+      <label><input type="radio" name="order" value="order" {{ "checked" if placeholder.order == "order" else "" }}>In order</label>
+      <label><input type="radio" name="order" value="shuffle" {{ "checked" if placeholder.order == "shuffle" else "" }}>Shuffled</label>
+    </div>
+  </fieldset>
+
+  <label><input type="checkbox" name="forget" value="yes"> Forget past games
+    <small>The record below is cleared when the settings are saved</small>
+  </label>
+</form>
+
+<h2>Games</h2>
+<table class="games">{{ placeholder.games_rows() }}</table>

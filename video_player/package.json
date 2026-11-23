@@ -1,0 +1,23 @@
+{
+  "name": "Video Player",
+  "version": "1.0.0",
+  "hash": "a08139a82e98",
+  "description": "Plays video clips, and video streamed from your computer",
+  "author": "Vincent Willcox",
+  "category": "Visualisations",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/video_player/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/video_player/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/video_player/thumbnail.png",
+      "thumbnail.png"
+    ]
+  ]
+}

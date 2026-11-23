@@ -1,0 +1,79 @@
+<style>
+  .reef-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+  .reef-table td { padding: 0.35em 0.3em; border-bottom: 1px solid rgba(128, 128, 128, 0.25); vertical-align: top; }
+  .reef-table small { opacity: 0.7; }
+</style>
+
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Show</legend>
+    <small>A tour visits each reef in turn. The demo steps through every alert level, 15 seconds each, without fetching anything</small>
+    <div class="presets">
+      <label><input type="radio" name="show" value="tour" {{ "checked" if placeholder.show == "tour" else "" }}>Tour of reefs</label>
+      <label><input type="radio" name="show" value="one" {{ "checked" if placeholder.show == "one" else "" }}>One reef</label>
+      <label><input type="radio" name="show" value="demo" {{ "checked" if placeholder.show == "demo" else "" }}>Demo</label>
+    </div>
+  </fieldset>
+
+  <label>Reef
+    <small>The reef to show when Show is One reef</small>
+    <select name="reef">{{ placeholder.reef_options() }}</select>
+  </label>
+
+  <fieldset>
+    <legend>Tour: where</legend>
+    <div class="presets">
+      <label><input type="radio" name="region" value="all" {{ "checked" if placeholder.region == "all" else "" }}>Whole world</label>
+      <label><input type="radio" name="region" value="australia" {{ "checked" if placeholder.region == "australia" else "" }}>Australia</label>
+      <label><input type="radio" name="region" value="asia" {{ "checked" if placeholder.region == "asia" else "" }}>Coral Triangle &amp; Asia</label>
+      <label><input type="radio" name="region" value="pacific" {{ "checked" if placeholder.region == "pacific" else "" }}>Pacific islands</label>
+      <label><input type="radio" name="region" value="indian" {{ "checked" if placeholder.region == "indian" else "" }}>Indian Ocean</label>
+      <label><input type="radio" name="region" value="redsea" {{ "checked" if placeholder.region == "redsea" else "" }}>Red Sea &amp; Gulf</label>
+      <label><input type="radio" name="region" value="atlantic" {{ "checked" if placeholder.region == "atlantic" else "" }}>Caribbean &amp; Atlantic</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Tour: which reefs</legend>
+    <small>Healthy: no heat stress building. Under heat stress: any warning sign. Bleaching: NOAA's Alert levels, or 4 or more Degree Heating Weeks. If none match today, the tour shows them all</small>
+    <div class="presets">
+      <label><input type="radio" name="kind" value="any" {{ "checked" if placeholder.kind == "any" else "" }}>Every reef</label>
+      <label><input type="radio" name="kind" value="healthy" {{ "checked" if placeholder.kind == "healthy" else "" }}>Healthy now</label>
+      <label><input type="radio" name="kind" value="stressed" {{ "checked" if placeholder.kind == "stressed" else "" }}>Under heat stress</label>
+      <label><input type="radio" name="kind" value="bleaching" {{ "checked" if placeholder.kind == "bleaching" else "" }}>Bleaching now</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Each reef for</legend>
+    <div class="presets">
+      <label><input type="radio" name="seconds" value="20" {{ "checked" if placeholder.seconds == 20 else "" }}>20 s</label>
+      <label><input type="radio" name="seconds" value="30" {{ "checked" if placeholder.seconds == 30 else "" }}>30 s</label>
+      <label><input type="radio" name="seconds" value="60" {{ "checked" if placeholder.seconds == 60 else "" }}>1 min</label>
+      <label><input type="radio" name="seconds" value="120" {{ "checked" if placeholder.seconds == 120 else "" }}>2 min</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Name and state</legend>
+    <small>On arrival shows them for a few seconds, then a small dot in the alert's colour</small>
+    <div class="presets">
+      <label><input type="radio" name="labels" value="arrival" {{ "checked" if placeholder.labels == "arrival" else "" }}>On arrival</label>
+      <label><input type="radio" name="labels" value="always" {{ "checked" if placeholder.labels == "always" else "" }}>Always</label>
+      <label><input type="radio" name="labels" value="off" {{ "checked" if placeholder.labels == "off" else "" }}>Off</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Sea temperature</legend>
+    <div class="presets">
+      <label><input type="radio" name="units" value="celsius" {{ "checked" if placeholder.units == "celsius" else "" }}>Celsius</label>
+      <label><input type="radio" name="units" value="fahrenheit" {{ "checked" if placeholder.units == "fahrenheit" else "" }}>Fahrenheit</label>
+    </div>
+  </fieldset>
+</form>
+
+<h2>The reefs today</h2>
+<p><small>From NOAA Coral Reef Watch's daily satellite readings ({{ placeholder.readings_count() }}). DHW, Degree Heating Weeks, is the heat stress built up over the last 12 weeks: bleaching is likely from 4 and severe from 8, with corals dying from 12.</small></p>
+<table class="reef-table">{{ placeholder.status_table() }}</table>
+<p><small>Data: NOAA Coral Reef Watch, 5 km Regional Virtual Stations, coralreefwatch.noaa.gov. The scene shows what NOAA's heat stress readings predict for each reef, not a survey of it.</small></p>

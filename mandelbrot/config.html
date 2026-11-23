@@ -1,0 +1,44 @@
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Colours</legend>
+    <div class="presets">
+      <label><input type="radio" name="colours" value="classic" {{ "checked" if placeholder.colours == "classic" else "" }}>Classic</label>
+      <label><input type="radio" name="colours" value="fire" {{ "checked" if placeholder.colours == "fire" else "" }}>Fire</label>
+      <label><input type="radio" name="colours" value="ice" {{ "checked" if placeholder.colours == "ice" else "" }}>Ice</label>
+      <label><input type="radio" name="colours" value="rainbow" {{ "checked" if placeholder.colours == "rainbow" else "" }}>Rainbow</label>
+      <label><input type="radio" name="colours" value="neon" {{ "checked" if placeholder.colours == "neon" else "" }}>Neon</label>
+      <label><input type="radio" name="colours" value="mono" {{ "checked" if placeholder.colours == "mono" else "" }}>Mono</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Animation</legend>
+    <div class="presets">
+      <label><input type="radio" name="animation" value="dive" {{ "checked" if placeholder.animation == "dive" else "" }}>Dive in</label>
+      <label><input type="radio" name="animation" value="still" {{ "checked" if placeholder.animation == "still" else "" }}>Still, colours flowing</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Speed</legend>
+    <div class="presets">
+      <label><input type="radio" name="speed" value="1" {{ "checked" if placeholder.speed == 1 else "" }}>Slow</label>
+      <label><input type="radio" name="speed" value="2" {{ "checked" if placeholder.speed == 2 else "" }}>Medium</label>
+      <label><input type="radio" name="speed" value="3" {{ "checked" if placeholder.speed == 3 else "" }}>Fast</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Place</legend>
+    <div class="presets">
+      <label><input type="radio" name="place" value="tour" {{ "checked" if placeholder.place == "tour" else "" }}>Tour them all</label>
+      <label><input type="radio" name="place" value="seahorse" {{ "checked" if placeholder.place == "seahorse" else "" }}>Seahorse Valley</label>
+      <label><input type="radio" name="place" value="starfish" {{ "checked" if placeholder.place == "starfish" else "" }}>Starfish</label>
+      <label><input type="radio" name="place" value="elephant" {{ "checked" if placeholder.place == "elephant" else "" }}>Elephant Valley</label>
+      <label><input type="radio" name="place" value="lightning" {{ "checked" if placeholder.place == "lightning" else "" }}>Lightning</label>
+      <label><input type="radio" name="place" value="spiral" {{ "checked" if placeholder.place == "spiral" else "" }}>Double Spiral</label>
+      <label><input type="radio" name="place" value="minibrot" {{ "checked" if placeholder.place == "minibrot" else "" }}>Mini Mandelbrot</label>
+      <label><input type="radio" name="place" value="scepter" {{ "checked" if placeholder.place == "scepter" else "" }}>Scepter</label>
+    </div>
+  </fieldset>
+</form>

@@ -1,0 +1,23 @@
+{
+  "name": "Hedge Run",
+  "version": "1.0.0",
+  "hash": "2acc22ffe325",
+  "description": "A hedgehog, a hedge maze and four foxes: a maze chase that plays itself, with a pilot from beginner to expert",
+  "author": "Vincent Willcox",
+  "category": "Scenes",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/hedge_run/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/hedge_run/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/hedge_run/thumbnail.png",
+      "thumbnail.png"
+    ]
+  ]
+}

@@ -1,0 +1,44 @@
+<style>
+  .games { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+  .games td { padding: 0.3em; border-bottom: 1px solid rgba(128, 128, 128, 0.25); vertical-align: top; }
+</style>
+
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Driver</legend>
+    <small>How far ahead they look, how well they judge bends and gaps in the traffic, and how hard they push. A beginner usually clears about 5 stages, average 9, skilled 14, expert 18</small>
+    <div class="presets">
+      <label><input type="radio" name="skill" value="beginner" {{ "checked" if placeholder.skill == "beginner" else "" }}>Beginner</label>
+      <label><input type="radio" name="skill" value="average" {{ "checked" if placeholder.skill == "average" else "" }}>Average</label>
+      <label><input type="radio" name="skill" value="skilled" {{ "checked" if placeholder.skill == "skilled" else "" }}>Skilled</label>
+      <label><input type="radio" name="skill" value="expert" {{ "checked" if placeholder.skill == "expert" else "" }}>Expert</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Scenery</legend>
+    <small>Mixed forks between the coast and inland; Coast keeps to cliffs, beaches and harbours; Forest to woods, farms and wind farms. The sky runs through the day, except Night</small>
+    <div class="presets">
+      <label><input type="radio" name="scenery" value="mixed" {{ "checked" if placeholder.scenery == "mixed" else "" }}>Mixed</label>
+      <label><input type="radio" name="scenery" value="coast" {{ "checked" if placeholder.scenery == "coast" else "" }}>Coast</label>
+      <label><input type="radio" name="scenery" value="forest" {{ "checked" if placeholder.scenery == "forest" else "" }}>Forest</label>
+      <label><input type="radio" name="scenery" value="night" {{ "checked" if placeholder.scenery == "night" else "" }}>Night</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Traffic</legend>
+    <div class="presets">
+      <label><input type="radio" name="traffic" value="light" {{ "checked" if placeholder.traffic == "light" else "" }}>Light</label>
+      <label><input type="radio" name="traffic" value="normal" {{ "checked" if placeholder.traffic == "normal" else "" }}>Normal</label>
+      <label><input type="radio" name="traffic" value="heavy" {{ "checked" if placeholder.traffic == "heavy" else "" }}>Heavy</label>
+    </div>
+  </fieldset>
+
+  <label><input type="checkbox" name="forget" value="yes"> Forget past games
+    <small>The record below is cleared when the settings are saved</small>
+  </label>
+</form>
+
+<h2>Games</h2>
+<table class="games">{{ placeholder.games_rows() }}</table>

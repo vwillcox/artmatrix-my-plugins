@@ -1,0 +1,43 @@
+{
+  "name": "Stack Clock",
+  "version": "0.1.0",
+  "hash": "80858d2a9e5a",
+  "description": "The time built from falling blocks, over a falling-block game that plays itself: a bar dropped as each minute turns clears the rows and rebuilds the digit",
+  "author": "Vincent Willcox",
+  "category": "Information",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/stack_clock/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/stack_clock/art.mpy",
+      "art.mpy"
+    ],
+    [
+      "plugins/stack_clock/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/stack_clock/face.mpy",
+      "face.mpy"
+    ],
+    [
+      "plugins/stack_clock/font.mpy",
+      "font.mpy"
+    ],
+    [
+      "plugins/stack_clock/thumbnail.png",
+      "thumbnail.png"
+    ],
+    [
+      "plugins/stack_clock/vec.mpy",
+      "vec.mpy"
+    ],
+    [
+      "plugins/stack_clock/well.mpy",
+      "well.mpy"
+    ]
+  ]
+}

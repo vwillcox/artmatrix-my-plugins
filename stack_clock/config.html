@@ -1,0 +1,30 @@
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Clock</legend>
+    <div class="presets">
+      <label><input type="radio" name="hours" value="24" {{ "checked" if not placeholder.twelve else "" }}>24-hour</label>
+      <label><input type="radio" name="hours" value="12" {{ "checked" if placeholder.twelve else "" }}>12-hour</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Colours</legend>
+    <small>A new set of colours each hour, or always the same set</small>
+    <div class="presets">
+      <label><input type="radio" name="colours" value="hourly" {{ "checked" if placeholder.colours == "hourly" else "" }}>Each hour</label>
+      <label><input type="radio" name="colours" value="fixed" {{ "checked" if placeholder.colours == "fixed" else "" }}>Fixed</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Pace</legend>
+    <small>How fast the game under the time plays</small>
+    <div class="presets">
+      <label><input type="radio" name="pace" value="calm" {{ "checked" if placeholder.pace == "calm" else "" }}>Calm</label>
+      <label><input type="radio" name="pace" value="normal" {{ "checked" if placeholder.pace == "normal" else "" }}>Normal</label>
+      <label><input type="radio" name="pace" value="busy" {{ "checked" if placeholder.pace == "busy" else "" }}>Busy</label>
+    </div>
+  </fieldset>
+</form>
+
+<p><small>The time is built from falling blocks. Before each minute the game under it keeps a column open; as the minute turns a long bar drops down it and clears the rows, and the digit that changes is cleared and rebuilt. On the hour the whole time is rebuilt in new colours. The minute only plays out while the clock is on screen.</small></p>

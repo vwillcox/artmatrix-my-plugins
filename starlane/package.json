@@ -1,0 +1,67 @@
+{
+  "name": "Starlane",
+  "version": "0.1.0",
+  "hash": "73bca157f7e3",
+  "description": "A space trader that plays itself in green wireframe: trading, dogfights, docking and a slowly better ship",
+  "author": "Vincent Willcox",
+  "category": "Scenes",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/starlane/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/starlane/career.mpy",
+      "career.mpy"
+    ],
+    [
+      "plugins/starlane/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/starlane/director.mpy",
+      "director.mpy"
+    ],
+    [
+      "plugins/starlane/galaxy.mpy",
+      "galaxy.mpy"
+    ],
+    [
+      "plugins/starlane/hulls.mpy",
+      "hulls.mpy"
+    ],
+    [
+      "plugins/starlane/market.mpy",
+      "market.mpy"
+    ],
+    [
+      "plugins/starlane/screens.mpy",
+      "screens.mpy"
+    ],
+    [
+      "plugins/starlane/ships.mpy",
+      "ships.mpy"
+    ],
+    [
+      "plugins/starlane/space.mpy",
+      "space.mpy"
+    ],
+    [
+      "plugins/starlane/starmap.mpy",
+      "starmap.mpy"
+    ],
+    [
+      "plugins/starlane/thumbnail.png",
+      "thumbnail.png"
+    ],
+    [
+      "plugins/starlane/view.mpy",
+      "view.mpy"
+    ],
+    [
+      "plugins/starlane/wire.mpy",
+      "wire.mpy"
+    ]
+  ]
+}

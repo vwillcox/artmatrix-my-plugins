@@ -1,0 +1,54 @@
+<style>
+  .games { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+  .games td { padding: 0.3em; border-bottom: 1px solid rgba(128, 128, 128, 0.25); vertical-align: top; }
+</style>
+
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Pilot</legend>
+    <small>How quickly they react, how much they notice off to the sides, how well they aim, lead and dodge, and whether they use cover. A beginner usually reaches battle 3, average 5, skilled 8, expert about 10</small>
+    <div class="presets">
+      <label><input type="radio" name="skill" value="beginner" {{ "checked" if placeholder.skill == "beginner" else "" }}>Beginner</label>
+      <label><input type="radio" name="skill" value="average" {{ "checked" if placeholder.skill == "average" else "" }}>Average</label>
+      <label><input type="radio" name="skill" value="skilled" {{ "checked" if placeholder.skill == "skilled" else "" }}>Skilled</label>
+      <label><input type="radio" name="skill" value="expert" {{ "checked" if placeholder.skill == "expert" else "" }}>Expert</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Sky</legend>
+    <small>Shifting gives each battle its own sky and colours in turn; or keep one</small>
+    <div class="presets">
+      <label><input type="radio" name="palette" value="shifting" {{ "checked" if placeholder.palette == "shifting" else "" }}>Shifting</label>
+      <label><input type="radio" name="palette" value="dusk" {{ "checked" if placeholder.palette == "dusk" else "" }}>Dusk mesas</label>
+      <label><input type="radio" name="palette" value="storm" {{ "checked" if placeholder.palette == "storm" else "" }}>Storm</label>
+      <label><input type="radio" name="palette" value="ice" {{ "checked" if placeholder.palette == "ice" else "" }}>Ice and aurora</label>
+      <label><input type="radio" name="palette" value="ember" {{ "checked" if placeholder.palette == "ember" else "" }}>Ember planet</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Glow</legend>
+    <small>Moving lines leave a short fading trail</small>
+    <div class="presets">
+      <label><input type="radio" name="glow" value="on" {{ "checked" if placeholder.glow else "" }}>On</label>
+      <label><input type="radio" name="glow" value="off" {{ "checked" if not placeholder.glow else "" }}>Off</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Pace</legend>
+    <div class="presets">
+      <label><input type="radio" name="pace" value="slow" {{ "checked" if placeholder.pace == "slow" else "" }}>Slow</label>
+      <label><input type="radio" name="pace" value="normal" {{ "checked" if placeholder.pace == "normal" else "" }}>Normal</label>
+      <label><input type="radio" name="pace" value="fast" {{ "checked" if placeholder.pace == "fast" else "" }}>Fast</label>
+    </div>
+  </fieldset>
+
+  <label><input type="checkbox" name="forget" value="yes"> Forget past games
+    <small>The record below is cleared when the settings are saved</small>
+  </label>
+</form>
+
+<h2>Games</h2>
+<table class="games">{{ placeholder.games_rows() }}</table>

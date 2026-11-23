@@ -1,0 +1,146 @@
+{
+  "plugins": {
+    "coast_road": "Coast Road",
+    "coral_reefs": "Coral Reefs",
+    "delve": "Delve",
+    "foundry": "Foundry",
+    "hedge_run": "Hedge Run",
+    "last_light": "Last Light",
+    "mandelbrot": "Mandelbrot",
+    "rail_clock": "Rail Clock",
+    "ridgeline": "Ridgeline",
+    "rock_clock": "Rock Clock",
+    "santa_tracker": "Santa Tracker",
+    "seaside": "Seaside",
+    "sky_march": "Sky March",
+    "skyguard": "Skyguard",
+    "stack_clock": "Stack Clock",
+    "star_swarm": "Star Swarm",
+    "starlane": "Starlane",
+    "video_player": "Video Player",
+    "vortex": "Vortex",
+    "weather_scenes": "Weather Scenes"
+  },
+  "details": {
+    "coast_road": {
+      "description": "A road race that drives itself: coast, cliffs and tunnels",
+      "author": "Vincent Willcox",
+      "category": "3D",
+      "hash": "b16b121ef8db"
+    },
+    "coral_reefs": {
+      "description": "The world's coral reefs, healthy or bleached, live from NOAA",
+      "author": "Vincent Willcox",
+      "category": "Information",
+      "hash": "625d7e41063e"
+    },
+    "delve": {
+      "description": "A cave digger that plays itself: boulders and gems fall and roll, glowmites burst into gems, hunters chase, crystal moss creeps, with a pilot from beginner to expert",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "43e7e015d8df"
+    },
+    "foundry": {
+      "description": "A maintenance robot fights through a foundry in 3D",
+      "author": "Vincent Willcox",
+      "category": "3D",
+      "hash": "957ebb3cba47"
+    },
+    "hedge_run": {
+      "description": "A hedgehog, a hedge maze and four foxes: a maze chase that plays itself, with a pilot from beginner to expert",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "2acc22ffe325"
+    },
+    "last_light": {
+      "description": "Lighthouse flares guard a harbour town from falling meteors",
+      "author": "Vincent Willcox",
+      "category": "Interactive",
+      "hash": "b050f7f20f88"
+    },
+    "mandelbrot": {
+      "description": "Dives deep into the Mandelbrot set as its colours flow",
+      "author": "Vincent Willcox",
+      "category": "Visualisations",
+      "hash": "fd4fba9f2af8"
+    },
+    "rail_clock": {
+      "description": "The time inside two rings of sweeping rail chevrons",
+      "author": "Vincent Willcox",
+      "category": "Information",
+      "hash": "868478aafbf9"
+    },
+    "ridgeline": {
+      "description": "A wireframe tank battle that plays itself",
+      "author": "Vincent Willcox",
+      "category": "3D",
+      "hash": "4d38ffd77c01"
+    },
+    "rock_clock": {
+      "description": "A clock kept by a little ship in a vector rock-blasting game: it shoots each minute's digit apart as the minute turns, and fights a saucer for every hour",
+      "author": "Vincent Willcox",
+      "category": "Information",
+      "hash": "96af793054e9"
+    },
+    "santa_tracker": {
+      "description": "December at the North Pole, then Santa's flight to you",
+      "author": "Vincent Willcox",
+      "category": "Information",
+      "hash": "c836d7be80b2"
+    },
+    "seaside": {
+      "description": "A calm sunny shore: waves lap in over golden sand, which glistens wet and slowly dries. A new scene each time",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "f1858b9b7d0d"
+    },
+    "sky_march": {
+      "description": "Marching machines against a ship that plays itself, with a pilot from beginner to expert",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "92af1d09631b"
+    },
+    "skyguard": {
+      "description": "A planet-defence shooter that plays itself: guard the settlers on a glowing alien world from raiders, with a pilot from beginner to expert",
+      "author": "Vincent Willcox",
+      "category": "Interactive",
+      "hash": "6070ae79b4c7"
+    },
+    "stack_clock": {
+      "description": "The time built from falling blocks, over a falling-block game that plays itself: a bar dropped as each minute turns clears the rows and rebuilds the digit",
+      "author": "Vincent Willcox",
+      "category": "Information",
+      "hash": "80858d2a9e5a"
+    },
+    "star_swarm": {
+      "description": "A space shoot-em-up that plays itself, with a pilot from beginner to expert",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "4b87faaa8e3f"
+    },
+    "starlane": {
+      "description": "A space trader that plays itself in green wireframe: trading, dogfights, docking and a slowly better ship",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "73bca157f7e3"
+    },
+    "video_player": {
+      "description": "Plays video clips, and video streamed from your computer",
+      "author": "Vincent Willcox",
+      "category": "Visualisations",
+      "hash": "a08139a82e98"
+    },
+    "vortex": {
+      "description": "A tube shooter that plays itself: sixteen glowing wireframe tubes, with a pilot from beginner to expert",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "7f4c1756eab8"
+    },
+    "weather_scenes": {
+      "description": "The weather outside, as an animated landscape",
+      "author": "Vincent Willcox",
+      "category": "Information",
+      "hash": "2978b630294e"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Coral Reefs",
+  "version": "1.0.0",
+  "hash": "625d7e41063e",
+  "description": "The world's coral reefs, healthy or bleached, live from NOAA",
+  "author": "Vincent Willcox",
+  "category": "Information",
+  "requires_internet": true,
+  "urls": [
+    [
+      "plugins/coral_reefs/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/coral_reefs/art.py",
+      "art.py"
+    ],
+    [
+      "plugins/coral_reefs/atlas.py",
+      "atlas.py"
+    ],
+    [
+      "plugins/coral_reefs/big.png",
+      "big.png"
+    ],
+    [
+      "plugins/coral_reefs/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/coral_reefs/fish.png",
+      "fish.png"
+    ],
+    [
+      "plugins/coral_reefs/fx.png",
+      "fx.png"
+    ],
+    [
+      "plugins/coral_reefs/noaa.py",
+      "noaa.py"
+    ],
+    [
+      "plugins/coral_reefs/reef.png",
+      "reef.png"
+    ],
+    [
+      "plugins/coral_reefs/reefs.py",
+      "reefs.py"
+    ],
+    [
+      "plugins/coral_reefs/scene.py",
+      "scene.py"
+    ],
+    [
+      "plugins/coral_reefs/thumbnail.png",
+      "thumbnail.png"
+    ]
+  ]
+}

@@ -1,0 +1,55 @@
+<style>
+  .career { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+  .career td { padding: 0.3em; border-bottom: 1px solid rgba(128, 128, 128, 0.25); vertical-align: top; }
+  .career small { opacity: 0.75; }
+</style>
+
+<form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Commander's skill</legend>
+    <small>How well they shoot, dodge, judge a fight and line up with the docking bay</small>
+    <div class="presets">
+      <label><input type="radio" name="skill" value="rookie" {{ "checked" if placeholder.skill == "rookie" else "" }}>Rookie</label>
+      <label><input type="radio" name="skill" value="capable" {{ "checked" if placeholder.skill == "capable" else "" }}>Capable</label>
+      <label><input type="radio" name="skill" value="veteran" {{ "checked" if placeholder.skill == "veteran" else "" }}>Veteran</label>
+      <label><input type="radio" name="skill" value="ace" {{ "checked" if placeholder.skill == "ace" else "" }}>Ace</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Way of life</legend>
+    <small>Traders chase profit and avoid trouble. Hunters go where the pirates are once well armed. Miners cut rocks for ore. Pirates rob traders and live with the police after them. Explorers go where they haven't been</small>
+    <div class="presets">
+      <label><input type="radio" name="personality" value="trader" {{ "checked" if placeholder.personality == "trader" else "" }}>Trader</label>
+      <label><input type="radio" name="personality" value="hunter" {{ "checked" if placeholder.personality == "hunter" else "" }}>Bounty hunter</label>
+      <label><input type="radio" name="personality" value="miner" {{ "checked" if placeholder.personality == "miner" else "" }}>Miner</label>
+      <label><input type="radio" name="personality" value="pirate" {{ "checked" if placeholder.personality == "pirate" else "" }}>Pirate</label>
+      <label><input type="radio" name="personality" value="explorer" {{ "checked" if placeholder.personality == "explorer" else "" }}>Explorer</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Pace</legend>
+    <div class="presets">
+      <label><input type="radio" name="pace" value="slow" {{ "checked" if placeholder.pace == "slow" else "" }}>Slow</label>
+      <label><input type="radio" name="pace" value="normal" {{ "checked" if placeholder.pace == "normal" else "" }}>Normal</label>
+      <label><input type="radio" name="pace" value="fast" {{ "checked" if placeholder.pace == "fast" else "" }}>Fast</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Phosphor glow</legend>
+    <small>Moving lines leave a fading trail, like an old vector screen</small>
+    <div class="presets">
+      <label><input type="radio" name="glow" value="off" {{ "checked" if not placeholder.glow else "" }}>Off</label>
+      <label><input type="radio" name="glow" value="on" {{ "checked" if placeholder.glow else "" }}>On</label>
+    </div>
+  </fieldset>
+
+  <label><input type="checkbox" name="restart" value="yes"> Start a new commander
+    <small>The current career is deleted when the settings are saved</small>
+  </label>
+</form>
+
+<h2>The commander</h2>
+<table class="career">{{ placeholder.career_rows() }}</table>
