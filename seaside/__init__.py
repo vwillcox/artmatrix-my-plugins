@@ -59,6 +59,7 @@ idle = 0  # frames since a step of the next scene
 sprites = [0, 0, 0, 0]  # where the gull and sail were drawn, to put the picture back
 crashes = []
 weather = False  # the weather plugin's place, or None; False until it's been read
+where = None  # (lat, lng) from SUN.place, found once: a settings change re-imports the plugin
 light_at = None  # when the light was last looked at
 light_n = 0  # counts the looks
 force = None  # the sun.FORCE seen then
@@ -128,7 +129,7 @@ def read_location(saved):
 def light_now():
     # the light for now: the midday look, or the real day's once the clock is set. The
     # place is the weather plugin's, or the board's time zone's
-    global weather
+    global weather, where
     if cfg["sun"] != "local":
         return SUN.DAY
     try:
@@ -137,7 +138,11 @@ def light_now():
         else:
             if weather is False:
                 weather = read_location(plugin_config("weather", {"lat": None, "lng": None}))
-            lat, lng = SUN.place(weather)
+            # once only: place() can import config and timezones, over 100 ms on the board
+            # when they aren't loaded already, which was a stutter every LIGHT_EVERY
+            if where is None:
+                where = SUN.place(weather)
+            lat, lng = where
             t = time.time()
         return SUN.light(t, lat, lng) or SUN.DAY
     except Exception:
