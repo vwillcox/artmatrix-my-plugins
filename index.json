@@ -7,6 +7,7 @@
     "hedge_run": "Hedge Run",
     "last_light": "Last Light",
     "mandelbrot": "Mandelbrot",
+    "now_playing_plus": "Now Playing Plus",
     "rail_clock": "Rail Clock",
     "ridgeline": "Ridgeline",
     "rock_clock": "Rock Clock",
@@ -63,6 +64,12 @@
       "author": "Vincent Willcox",
       "category": "Visualisations",
       "hash": "fd4fba9f2af8"
+    },
+    "now_playing_plus": {
+      "description": "Spotify as a spinning record, a cassette or glowing art",
+      "author": "Vincent Willcox",
+      "category": "Information",
+      "hash": "23412e642b96"
     },
     "rail_clock": {
       "description": "The time inside two rings of sweeping rail chevrons",

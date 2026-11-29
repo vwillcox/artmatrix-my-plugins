@@ -18,6 +18,7 @@ edit the projects it builds from, not the folders here.
 - **Hedge Run**: A hedgehog, a hedge maze and four foxes: a maze chase that plays itself, with a pilot from beginner to expert
 - **Last Light**: Lighthouse flares guard a harbour town from falling meteors
 - **Mandelbrot**: Dives deep into the Mandelbrot set as its colours flow
+- **Now Playing Plus**: Spotify as a spinning record, a cassette or glowing art
 - **Rail Clock**: The time inside two rings of sweeping rail chevrons
 - **Ridgeline**: A wireframe tank battle that plays itself
 - **Rock Clock**: A clock kept by a little ship in a vector rock-blasting game: it shoots each minute's digit apart as the minute turns, and fights a saucer for every hour

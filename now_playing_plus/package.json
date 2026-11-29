@@ -1,0 +1,35 @@
+{
+  "name": "Now Playing Plus",
+  "version": "1.0.0",
+  "hash": "23412e642b96",
+  "description": "Spotify as a spinning record, a cassette or glowing art",
+  "author": "Vincent Willcox",
+  "category": "Information",
+  "requires_internet": true,
+  "urls": [
+    [
+      "plugins/now_playing_plus/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/now_playing_plus/art.py",
+      "art.py"
+    ],
+    [
+      "plugins/now_playing_plus/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/now_playing_plus/looks.py",
+      "looks.py"
+    ],
+    [
+      "plugins/now_playing_plus/thumbnail.png",
+      "thumbnail.png"
+    ],
+    [
+      "plugins/now_playing_plus/wall.py",
+      "wall.py"
+    ]
+  ]
+}
