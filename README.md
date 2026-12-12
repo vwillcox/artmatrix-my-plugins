@@ -11,6 +11,7 @@ edit the projects it builds from, not the folders here.
 
 ## Plugins
 
+- **CheerLights Scenes**: Scenes lit in the CheerLights colour that anyone can set: snow, string lights, fire, fireworks, a lava lamp, a glow, and a Christmas tree, snow globe, street, Earth at night, disco, skyline, stained glass, Ferris wheel, bauble, lighthouse, forest and fountain made in Blender
 - **Coast Road**: A road race that drives itself: coast, cliffs and tunnels
 - **Coral Reefs**: The world's coral reefs, healthy or bleached, live from NOAA
 - **Delve**: A cave digger that plays itself: boulders and gems fall and roll, glowmites burst into gems, hunters chase, crystal moss creeps, with a pilot from beginner to expert
@@ -39,3 +40,6 @@ The plugins are under the MIT licence in `LICENSE`. Fonts ship with their own SI
 Licence files in the plugin folders. Santa Tracker's route (`santa_tracker/route.bin` and
 `route.txt`) is cut down from the route in Google's Santa Tracker for Android (`santa.json`),
 Copyright 2019 Google LLC, under the Apache License 2.0 in `LICENSE-santa-route`.
+CheerLights Scenes' Earth uses NASA's Black Marble 2012 (NASA Earth Observatory with NOAA
+NGDC) and Blue Marble Next Generation (Reto Stöckli, NASA Earth Observatory, with topography
+and bathymetry by NordNordWest), both in the public domain.

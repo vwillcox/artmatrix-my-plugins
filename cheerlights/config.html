@@ -1,0 +1,68 @@
+<style>
+  /* short labels in set columns, so they fit on a phone; the firmware's own rows can squeeze
+     six buttons across */
+  .plugin-config .cheer .presets { grid-template-columns: repeat(3, 1fr); }
+  .plugin-config .cheer .presets.two { grid-template-columns: repeat(2, 1fr); }
+  .plugin-config .cheer .presets.four { grid-template-columns: repeat(4, 1fr); }
+  .plugin-config .cheer .presets > label { text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+  .plugin-config .cheer .presets > label.wide { grid-column: 1 / -1; }
+</style>
+
+<form class="cheer" method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Scene</legend>
+    <small>Each follows the CheerLights colour, which anyone can change at cheerlights.com. Bulbs are the string lights in the recent colours; the tour shows every scene in turn</small>
+    <div class="presets">
+      <label><input type="radio" name="theme" value="snow" {{ "checked" if placeholder.theme_choice == "snow" else "" }}>Snow</label>
+      <label><input type="radio" name="theme" value="lights" {{ "checked" if placeholder.theme_choice == "lights" else "" }}>Lights</label>
+      <label><input type="radio" name="theme" value="bulbs" {{ "checked" if placeholder.theme_choice == "bulbs" else "" }}>Bulbs</label>
+      <label><input type="radio" name="theme" value="tree" {{ "checked" if placeholder.theme_choice == "tree" else "" }}>Tree</label>
+      <label><input type="radio" name="theme" value="globe" {{ "checked" if placeholder.theme_choice == "globe" else "" }}>Snow globe</label>
+      <label><input type="radio" name="theme" value="street" {{ "checked" if placeholder.theme_choice == "street" else "" }}>Street</label>
+      <label><input type="radio" name="theme" value="fire" {{ "checked" if placeholder.theme_choice == "fire" else "" }}>Fire</label>
+      <label><input type="radio" name="theme" value="fireworks" {{ "checked" if placeholder.theme_choice == "fireworks" else "" }}>Fireworks</label>
+      <label><input type="radio" name="theme" value="lava" {{ "checked" if placeholder.theme_choice == "lava" else "" }}>Lava lamp</label>
+      <label><input type="radio" name="theme" value="glow" {{ "checked" if placeholder.theme_choice == "glow" else "" }}>Glow</label>
+      <label><input type="radio" name="theme" value="earth" {{ "checked" if placeholder.theme_choice == "earth" else "" }}>Earth</label>
+      <label><input type="radio" name="theme" value="disco" {{ "checked" if placeholder.theme_choice == "disco" else "" }}>Disco</label>
+      <label><input type="radio" name="theme" value="skyline" {{ "checked" if placeholder.theme_choice == "skyline" else "" }}>Skyline</label>
+      <label><input type="radio" name="theme" value="stained" {{ "checked" if placeholder.theme_choice == "stained" else "" }}>Stained glass</label>
+      <label><input type="radio" name="theme" value="wheel" {{ "checked" if placeholder.theme_choice == "wheel" else "" }}>Ferris wheel</label>
+      <label><input type="radio" name="theme" value="bauble" {{ "checked" if placeholder.theme_choice == "bauble" else "" }}>Bauble</label>
+      <label><input type="radio" name="theme" value="lighthouse" {{ "checked" if placeholder.theme_choice == "lighthouse" else "" }}>Lighthouse</label>
+      <label><input type="radio" name="theme" value="forest" {{ "checked" if placeholder.theme_choice == "forest" else "" }}>Forest</label>
+      <label><input type="radio" name="theme" value="fountain" {{ "checked" if placeholder.theme_choice == "fountain" else "" }}>Fountain</label>
+      <label class="wide"><input type="radio" name="theme" value="tour" {{ "checked" if placeholder.theme_choice == "tour" else "" }}>Tour of them all</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Tour</legend>
+    <small>How long each scene shows on the tour before it fades to the next</small>
+    <div class="presets four">
+      <label><input type="radio" name="tour" value="30" {{ "checked" if placeholder.tour_choice == "30" else "" }}>30 s</label>
+      <label><input type="radio" name="tour" value="60" {{ "checked" if placeholder.tour_choice == "60" else "" }}>1 min</label>
+      <label><input type="radio" name="tour" value="120" {{ "checked" if placeholder.tour_choice == "120" else "" }}>2 min</label>
+      <label><input type="radio" name="tour" value="300" {{ "checked" if placeholder.tour_choice == "300" else "" }}>5 min</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Colour name</legend>
+    <small>The colour's name along the bottom: for a few seconds when it changes, all the time, or not at all</small>
+    <div class="presets">
+      <label><input type="radio" name="name" value="change" {{ "checked" if placeholder.name_choice == "change" else "" }}>On change</label>
+      <label><input type="radio" name="name" value="always" {{ "checked" if placeholder.name_choice == "always" else "" }}>Always</label>
+      <label><input type="radio" name="name" value="never" {{ "checked" if placeholder.name_choice == "never" else "" }}>Never</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Christmas countdown</legend>
+    <small>On the tree, the days left until Christmas Day by the board's clock and time zone; on the day, Merry Christmas</small>
+    <div class="presets two">
+      <label><input type="radio" name="countdown" value="on" {{ "checked" if placeholder.countdown_choice == "on" else "" }}>On</label>
+      <label><input type="radio" name="countdown" value="off" {{ "checked" if placeholder.countdown_choice == "off" else "" }}>Off</label>
+    </div>
+  </fieldset>
+</form>

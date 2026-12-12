@@ -1,5 +1,6 @@
 {
   "plugins": {
+    "cheerlights": "CheerLights Scenes",
     "coast_road": "Coast Road",
     "coral_reefs": "Coral Reefs",
     "delve": "Delve",
@@ -23,6 +24,12 @@
     "weather_scenes": "Weather Scenes"
   },
   "details": {
+    "cheerlights": {
+      "description": "Scenes lit in the CheerLights colour that anyone can set",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "b7093eec4c8a"
+    },
     "coast_road": {
       "description": "A road race that drives itself: coast, cliffs and tunnels",
       "author": "Vincent Willcox",
