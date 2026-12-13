@@ -11,10 +11,10 @@ edit the projects it builds from, not the folders here.
 
 The Plugin Repositories setting isn't in Pimoroni's own firmware. It comes from my custom
 firmware, [vwillcox/artmatrix](https://github.com/vwillcox/artmatrix): Pimoroni's v1.0.0 plus
-extra plugin repositories. You install it by copying three files over USB, with no reflashing,
-and your plugins and settings are kept. Get it from the
-[latest release](https://github.com/vwillcox/artmatrix/releases/latest) and follow the
-[guide](https://github.com/vwillcox/artmatrix/blob/main/docs/custom-firmware.md).
+extra plugin repositories. It installs just like Pimoroni's firmware: drag a `.uf2` from the
+[latest release](https://github.com/vwillcox/artmatrix/releases/latest) onto the board. The
+firmware-only file keeps your Wi-Fi details, settings and plugins. The
+[guide](https://github.com/vwillcox/artmatrix/blob/main/docs/custom-firmware.md) has the details.
 
 ## Plugins
 
