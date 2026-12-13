@@ -9,6 +9,13 @@ LED panel. To install them from the board's settings page, add this repository u
 Then they appear under "Discover more plugins". This repository is built by `build_repo.py`;
 edit the projects it builds from, not the folders here.
 
+The Plugin Repositories setting isn't in Pimoroni's own firmware. It comes from my custom
+firmware, [vwillcox/artmatrix](https://github.com/vwillcox/artmatrix): Pimoroni's v1.0.0 plus
+extra plugin repositories. You install it by copying three files over USB, with no reflashing,
+and your plugins and settings are kept. Get it from the
+[latest release](https://github.com/vwillcox/artmatrix/releases/latest) and follow the
+[guide](https://github.com/vwillcox/artmatrix/blob/main/docs/custom-firmware.md).
+
 ## Plugins
 
 - **CheerLights Scenes**: Scenes lit in the CheerLights colour that anyone can set: snow, string lights, fire, fireworks, a lava lamp, a glow, and a Christmas tree, snow globe, street, Earth at night, disco, skyline, stained glass, Ferris wheel, bauble, lighthouse, forest and fountain made in Blender
