@@ -9,6 +9,7 @@
     "gingerbread_clock": "Gingerbread Clock",
     "hedge_run": "Hedge Run",
     "last_light": "Last Light",
+    "luminous_tide": "Luminous Tide",
     "mandelbrot": "Mandelbrot",
     "now_playing_plus": "Now Playing Plus",
     "rail_clock": "Rail Clock",
@@ -79,6 +80,12 @@
       "author": "Vincent Willcox",
       "category": "Interactive",
       "hash": "b050f7f20f88"
+    },
+    "luminous_tide": {
+      "description": "Glowing jellyfish with random motion or a JSON feed, CheerLights light and reef sounds",
+      "author": "Ash Wu(hSATAC)",
+      "category": "Visualisations",
+      "hash": "f0b1b77d2943"
     },
     "mandelbrot": {
       "description": "Dives deep into the Mandelbrot set as its colours flow",
