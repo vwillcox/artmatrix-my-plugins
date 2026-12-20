@@ -380,7 +380,7 @@ def run():
 
 
 def extras(c, fb, dt):
-    # a sail far out, and now and then a gull gliding over
+    # a sail far out, and now and then a gull flying over
     T = c.T
     H = c.H
     sprites[0] = sprites[1] = sprites[2] = sprites[3] = -100
@@ -402,17 +402,29 @@ def extras(c, fb, dt):
         if c.gull_wait > 0:
             return
         right = c.frame & 1
-        c.gull_at = [132000 if right else -5000, 6 + c.frame % max(1, H - 16), -1 if right else 1, 0]
+        # x (1/1000 px), y, way, ms flying, ms left of this flap or glide, ms into the flap (-1 gliding)
+        c.gull_at = [132000 if right else -5000, 6 + c.frame % max(1, H - 16), -1 if right else 1, 0,
+                     random.randint(2500, 4000), 0]
         c.gull_new = True
     g = c.gull_at
     g[3] += dt
     g[0] += g[2] * dt * 5  # 1/1000 px: 5 px a second
     t = g[3]
     bob = (T[K.SINE + ((t >> 5) & 255)] * 3) >> 11
+    # wingbeats and glides by turns: it comes on flapping, flaps 2-3.5 s at a time and never
+    # glides more than 3.5 s, so it can't cross the screen (about 27 s) without a wingbeat
+    g[4] -= dt
+    if g[4] <= 0:
+        if g[5] < 0:
+            g[5] = 0
+            g[4] = random.randint(2000, 3500)
+        else:
+            g[5] = -1
+            g[4] = random.randint(1500, 3500)
     flap = 0
-    cycle = t % 9000
-    if cycle < 1500:
-        flap = (1, 0, 2, 0)[(cycle // 180) & 3]
+    if g[5] >= 0:
+        g[5] += dt
+        flap = (1, 0, 2, 0)[(g[5] // 180) & 3]
     x = g[0] // 1000
     y = g[1] + bob
     K.sprite(fb, c.gull_px[flap], x, y)
