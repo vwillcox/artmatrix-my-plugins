@@ -1,8 +1,8 @@
 {
   "name": "Santa Tracker",
   "version": "1.0.0",
-  "hash": "c836d7be80b2",
-  "description": "December at the North Pole, then Santa's flight to you",
+  "hash": "7d058c41d4b2",
+  "description": "December at the North Pole, then Santa's flight to you. Plays its films from an SD card (/sd/santa_tracker/clips) if they are there, else from its own folder",
   "author": "Vincent Willcox",
   "category": "Information",
   "requires_internet": false,

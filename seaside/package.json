@@ -1,8 +1,8 @@
 {
   "name": "Seaside",
-  "version": "0.2.1",
-  "hash": "71177f17e9f8",
-  "description": "A calm sunny shore: waves lap in over golden sand, which glistens wet and slowly dries. A new scene each time",
+  "version": "0.3.0",
+  "hash": "feec9e1dfd6b",
+  "description": "A calm sunny shore: waves lap in over golden sand, which glistens wet and slowly dries. A new scene each time. With a Tiny FX W on the Qw/ST port, the sound of the waves and gulls too",
   "author": "Vincent Willcox",
   "category": "Scenes",
   "requires_internet": false,
@@ -10,6 +10,10 @@
     [
       "plugins/seaside/__init__.py",
       "__init__.py"
+    ],
+    [
+      "plugins/seaside/artsound.mpy",
+      "artsound.mpy"
     ],
     [
       "plugins/seaside/config.html",

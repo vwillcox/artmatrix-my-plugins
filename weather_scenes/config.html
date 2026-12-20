@@ -106,6 +106,17 @@
       <label><input type="radio" name="theme" value="bonfire" {{ "checked" if placeholder.theme == "bonfire" else "" }}>Bonfire Night</label>
       <label><input type="radio" name="theme" value="newyear" {{ "checked" if placeholder.theme == "newyear" else "" }}>New Year</label>
     </div>
+    <label class="switch"><span>Use the CheerLights colour for the Christmas lights<small>The lights on the tree all follow the CheerLights colour, which anyone can change at cheerlights.com. It's checked over the internet every 30 seconds while the Christmas lights are on screen</small></span><input type="checkbox" role="switch" name="cheer" value="on" {{ "checked" if placeholder.cheer else "" }}></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Sound</legend>
+    <small>Rain, hail, the wind, thunder after each flash, birds by day, crickets on a summer night, the sea at the beach and the fireworks, played quietly through a Pimoroni Tiny FX W with a speaker on the Art Matrix's Qw/ST port. Without one, nothing happens.</small>
+    <div class="presets">
+      <label><input type="radio" name="sound" value="on" {{ "checked" if placeholder.sound_level != "off" else "" }}>On</label>
+      <label><input type="radio" name="sound" value="off" {{ "checked" if placeholder.sound_level == "off" else "" }}>Off</label>
+    </div>
+    <small>How loud: Sound volume, on the Art Matrix's main settings page.</small>
   </fieldset>
 
   <fieldset>

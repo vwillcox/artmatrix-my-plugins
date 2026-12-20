@@ -1,8 +1,8 @@
 {
   "name": "Coral Reefs",
-  "version": "1.0.0",
-  "hash": "625d7e41063e",
-  "description": "The world's coral reefs, healthy or bleached, live from NOAA",
+  "version": "1.1.0",
+  "hash": "634090fdaa93",
+  "description": "The world's coral reefs, healthy or bleached, live from NOAA. With a Tiny FX W on the Qw/ST port, the reef's sounds too: louder the healthier it is",
   "author": "Vincent Willcox",
   "category": "Information",
   "requires_internet": true,
@@ -14,6 +14,10 @@
     [
       "plugins/coral_reefs/art.py",
       "art.py"
+    ],
+    [
+      "plugins/coral_reefs/artsound.py",
+      "artsound.py"
     ],
     [
       "plugins/coral_reefs/atlas.py",

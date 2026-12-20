@@ -27,4 +27,14 @@
       <label><input type="radio" name="sun" value="local" {{ "checked" if placeholder.sun_mode == "local" else "" }}>Follow the day where I live</label>
     </div>
   </fieldset>
+
+  <fieldset>
+    <legend>Sound</legend>
+    <small>The sea, each wave breaking and sliding back, and the gulls, played quietly through a Pimoroni Tiny FX W with a speaker on the Art Matrix's Qw/ST port. Without one, nothing happens.</small>
+    <div class="presets">
+      <label><input type="radio" name="sound" value="on" {{ "checked" if placeholder.sound_level != "off" else "" }}>On</label>
+      <label><input type="radio" name="sound" value="off" {{ "checked" if placeholder.sound_level == "off" else "" }}>Off</label>
+    </div>
+    <small>How loud: Sound volume, on the Art Matrix's main settings page.</small>
+  </fieldset>
 </form>

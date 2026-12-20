@@ -1,7 +1,10 @@
 # Vortex: a tube shooter that plays itself. a claw-shaped ship rides the rim of a glowing
 # wireframe tube, shooting down its lanes at the things that climb up them; each level
 # is a new tube, reached by diving down the last one. no words on screen: lives, level
-# and powers are little pictures and dots. after a game, a bar for each recent game
+# and powers are little pictures and dots. after a game, a bar for each recent game.
+# optionally the tube takes the CheerLights colour (polled over plain HTTP only while
+# Vortex is on screen, at most every 30 s, and a poll only starts in the dive between
+# tubes or on the scoreboard after a game)
 import gc
 import json
 import os
@@ -18,10 +21,12 @@ cfg = plugin_config(NAME, {
     "skill": "average",  # how well the pilot plays
     "pace": "normal",  # how fast the game runs
     "glow": "on",  # trails behind moving lines
+    "cheer": "off",  # the tube in the CheerLights colour
 })
 skill = cfg["skill"] if cfg["skill"] in SKILLS else "average"
 pace = cfg["pace"] if cfg["pace"] in PACES else "normal"
 glow = cfg["glow"] != "off"
+cheer = cfg["cheer"] == "on"
 
 
 def save_path():
@@ -49,7 +54,135 @@ art = None
 history = []  # the level each recent game reached, oldest first
 ladder_t = -1.0
 last = None
+on_at = 0  # when Vortex came on screen
 crashes = []
+
+
+# ---------------------------------------------------------- the CheerLights colour
+# main.py only drops this module from sys.modules when its settings are saved, so the feed
+# is kept on an object under a key of its own. The key reads as this plugin's, so main.py
+# lets it go when the plugin is switched off.
+class Keep:
+    pass
+
+
+KEY = "plugins." + NAME + ".keep"
+K = sys.modules.get(KEY)
+if K is None:
+    K = Keep()
+    K.feed = None
+    sys.modules[KEY] = K
+
+# how each CheerLights colour shows on the panel (the feed's own web colours are dim or
+# muddy as light), as in the CheerLights Scenes plugin
+VIVID = {
+    "red": (255, 0, 0), "green": (0, 255, 0), "blue": (0, 48, 255), "cyan": (0, 255, 230),
+    "white": (255, 255, 255), "warmwhite": (255, 190, 110), "oldlace": (255, 190, 110),
+    "purple": (150, 0, 255), "magenta": (255, 0, 200), "yellow": (255, 220, 0),
+    "orange": (255, 100, 0), "pink": (255, 80, 150),
+}
+POLL_MS = 30000
+RETRY_MS = 60000
+MIN_LUMA = 100  # dark colours are lifted towards white to this, about as bright as Vortex's own blue
+
+
+class Feed:
+    # the latest colour from ThingSpeak channel 1417 over plain HTTP (no TLS handshake to
+    # stall a frame); as in the Gingerbread Clock
+    def __init__(self):
+        from fetch import AsyncFetch
+
+        self.AsyncFetch = AsyncFetch
+        self.api = AsyncFetch("api.thingspeak.com", use_tls=False, timeout=10)
+        self.api.on_complete(self._done)
+        self.api.on_error(self._failed)
+        self.busy = False
+        self.next_at = None
+        self.colour = None
+        self.known = False  # a colour has been read
+
+    def due(self):
+        return self.next_at is None or time.ticks_diff(time.ticks_ms(), self.next_at) >= 0
+
+    def update(self):
+        t = time.ticks_ms()
+        if not self.busy:
+            if not self.due():
+                return
+            try:
+                self.api.fetch("/channels/1417/feeds.json?results=1", interval=0)
+            except Exception:  # noqa: BLE001
+                self.api.reset()
+                self.next_at = time.ticks_add(t, RETRY_MS)
+                return
+            self.busy = True
+        try:
+            status = self.api.update()
+        except Exception as e:  # noqa: BLE001
+            print(NAME + ": cheerlights poll failed:", repr(e))
+            self.busy = False
+            self.next_at = time.ticks_add(t, RETRY_MS)
+            return
+        if status == self.AsyncFetch.DONE or status == self.AsyncFetch.ERROR:
+            self.busy = False
+
+    def _failed(self, fetch):
+        self.next_at = time.ticks_add(time.ticks_ms(), RETRY_MS)
+        return True
+
+    def _done(self, fetch):
+        self.next_at = time.ticks_add(time.ticks_ms(), POLL_MS)
+        try:
+            name = (fetch.to_json()["feeds"][-1].get("field1") or "").strip().lower()
+        except Exception:  # noqa: BLE001
+            return
+        if name in VIVID:
+            self.colour = VIVID[name]
+            self.known = True
+
+
+pair_for = None
+pair = None
+
+
+def cheer_pair(rgb):
+    # the tube in the CheerLights colour, lifted if it's dark; the ship and its lane in the
+    # contrast colour of whichever of Vortex's own tube colours is nearest, so they never
+    # vanish into the tube
+    global pair_for, pair
+    if rgb is pair_for:
+        return pair
+    r, g, b = rgb
+    luma = 0.299 * r + 0.587 * g + 0.114 * b
+    if luma < MIN_LUMA:
+        k = (MIN_LUMA - luma) / (255 - luma)
+        r, g, b = (int(c + (255 - c) * k + 0.5) for c in (r, g, b))
+    best = None
+    for t in parts["tubes"].TUBES:
+        tube, lit = t[4]
+        d = abs(tube[0] - r) + abs(tube[1] - g) + abs(tube[2] - b)
+        if best is None or d < best:
+            best, partner = d, lit
+    pair_for, pair = rgb, ((r, g, b), partner)
+    return pair
+
+
+def poll(g, now):
+    # the feed is read only while Vortex is on screen, and a read is only started in the dive
+    # between tubes or on the scoreboard after a game (the first read can stall a frame for
+    # DNS), never in the seconds it fades in (main.py's fades want short frames)
+    f = K.feed
+    quiet = (ladder_t >= 0 or g.state == parts["game"].HYPER) and time.ticks_diff(now, on_at) > 2500
+    if f is None:
+        if not quiet:
+            return
+        try:
+            f = K.feed = Feed()
+        except Exception as e:  # noqa: BLE001
+            print(NAME + ": no cheerlights:", repr(e))
+            return
+    if f.busy or (quiet and f.due()):
+        f.update()
 
 
 def part(name):
@@ -125,7 +258,7 @@ def update():
 
 
 def run():
-    global loading, last, ladder_t
+    global loading, last, ladder_t, on_at
     now = time.ticks_ms()
     if art is None:
         if loading < len(LOAD_ORDER):
@@ -136,12 +269,21 @@ def run():
             loader(loading)
             return
         build()
-        last = now
+        last = on_at = now
+    elif last is None or time.ticks_diff(now, last) > 1500:
+        on_at = now  # on screen again
     dt = time.ticks_diff(now, last) / 1000 if last is not None else 0.033
     last = now
     dt = min(dt, 0.05)
     G = parts["game"]
     g = game
+    tint = None
+    if cheer:
+        poll(g, now)
+        f = K.feed
+        if f is not None and f.known:
+            tint = cheer_pair(f.colour)
+            g.colours = tint
     if ladder_t >= 0:
         ladder_t += dt
         art.ladder(screen, history, ladder_t, LADDER_TIME, g.colours)
@@ -162,6 +304,8 @@ def run():
                 del history[:-30]
                 save_history()
         seen = len(g.events)
+    if tint is not None:
+        g.colours = tint  # each new level puts back its tube's own colours
     art.draw(screen, g, dt)
     if g.state == G.OVER and g.state_t >= G.OVER_TIME:
         ladder_t = 0.0
@@ -173,6 +317,7 @@ def process_config(form):
     for key, choices in (("skill", SKILLS), ("pace", tuple(PACES)), ("glow", ("on", "off"))):
         value = form.get(key, cfg[key])
         out[key] = value if value in choices else cfg[key]
+    out["cheer"] = "on" if form.get("cheer") == "on" else "off"  # a switch that's off isn't posted
     with open(__name__ + "/config.json", "w") as f:
         json.dump(out, f)
     if form.get("forget") == "yes":

@@ -15,6 +15,7 @@
 # behind a fade.
 import gc
 import json
+import random
 import sys
 import time
 
@@ -29,11 +30,13 @@ cfg = plugin_config(NAME, {
     "change": "visit",  # when to move to a new scene
     "pace": "normal",  # how slowly the waves come in
     "sun": "midday",  # the midday look, or "local": the real day where the board is
+    "sound": "on",  # through a Tiny FX W on the Qw/ST port; how loud is the Art Matrix's own setting
 })
 scene_change = str(cfg["change"]) if str(cfg["change"]) in CHANGES else "visit"
 change = CHANGES[scene_change]
 pace = cfg["pace"] if cfg["pace"] in PACES else "normal"
 sun_mode = cfg["sun"] if cfg["sun"] in SUNS else "midday"
+sound_level = "off" if cfg.get("sound") == "off" else "on"  # (older settings said quiet, normal or loud)
 # (the light reads cfg["sun"] itself each time, so a test can switch it after import)
 
 STAGES = ("kern", "scene", "tex", "tex", "tex", "tex", "a", "b")
@@ -42,6 +45,8 @@ BACK = 1500  # ms without a frame that means it went off screen and came back
 LIGHT_EVERY = 30000  # ms between looks at the real sun
 
 TEX = None
+SND = None  # artsound.Sound, made as it loads
+sound_said = False  # a sound error is printed once
 K = None
 S = None
 SUN = None
@@ -77,7 +82,9 @@ def load(step):
     global K, S, SUN, TEX
     what = STAGES[step]
     if what == "kern":
+        global SND
         K = part("kern")
+        SND = part("artsound").Sound(sound_level)
     elif what == "scene":
         S = part("scene")
         SUN = part("sun")
@@ -116,6 +123,44 @@ def update():
         cur = nxt = gen = rgen = rscene = None
         fade = 0
         dark = fade_swap = False
+    hear()
+
+
+# ---------------------------------------------------------------- the sounds
+WAVE_LEAD = 250  # ms into a wave sound that it crashes
+GULLS = ("s_gull1", "s_gull2", "s_gull3", "s_gull4")
+
+
+def hear():
+    # the sea, each wave breaking and sliding back, the gulls. Played by a Tiny FX W on
+    # the Qw/ST port (artsound); without one this costs nothing
+    global sound_said
+    if SND is None:
+        return
+    try:
+        c = cur
+        if c is not None and not dark:
+            night = c.night
+            SND.bed(0, "s_sea", (0.38 if night else 0.55) * (0.85 if pace == "calm" else 1.0), 1500)
+            for break_ms, up_ms, _down_ms, reach, amp in c.events:
+                big = (amp - 70) / 100
+                name = "s_wave1" if reach < 11 else "s_wave2" if reach < 18 else "s_wave3"
+                SND.play(name, 0.3 + 0.35 * big, max(0, break_ms - WAVE_LEAD))
+                SND.play("s_wash", 0.14 + 0.24 * min(1.0, reach / 25), break_ms + up_ms - 100)
+            if c.gull_new:
+                c.gull_new = False
+                SND.play(random.choice(GULLS), 0.35, random.randint(0, 600))
+            elif c.gull_at is not None and random.random() < 0.004:
+                SND.play(random.choice(GULLS), 0.28)
+        else:
+            SND.bed(0, None)
+        if c is not None:
+            c.events.clear()
+        SND.update()
+    except Exception as e:  # never let the sound spoil the picture
+        if not sound_said:
+            sound_said = True
+            print("seaside: sound:", repr(e))
 
 
 def read_location(saved):
@@ -358,6 +403,7 @@ def extras(c, fb, dt):
             return
         right = c.frame & 1
         c.gull_at = [132000 if right else -5000, 6 + c.frame % max(1, H - 16), -1 if right else 1, 0]
+        c.gull_new = True
     g = c.gull_at
     g[3] += dt
     g[0] += g[2] * dt * 5  # 1/1000 px: 5 px a second
@@ -386,5 +432,6 @@ def process_config(form):
     out["pace"] = value if value in PACES else "normal"
     value = form.get("sun", cfg["sun"])
     out["sun"] = value if value in SUNS else "midday"
+    out["sound"] = "off" if form.get("sound", cfg.get("sound", "on")) == "off" else "on"
     with open(__name__ + "/config.json", "w") as f:
         json.dump(out, f)

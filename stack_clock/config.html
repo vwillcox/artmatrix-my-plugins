@@ -14,6 +14,7 @@
       <label><input type="radio" name="colours" value="hourly" {{ "checked" if placeholder.colours == "hourly" else "" }}>Each hour</label>
       <label><input type="radio" name="colours" value="fixed" {{ "checked" if placeholder.colours == "fixed" else "" }}>Fixed</label>
     </div>
+    <label class="switch"><span>Use the CheerLights colour<small>The time is built in shades of the CheerLights colour, which anyone can change at cheerlights.com; the game under it keeps the colours above. It's checked over the internet while the clock is on screen, and a new colour rebuilds the time</small></span><input type="checkbox" role="switch" name="cheer" value="on" {{ "checked" if placeholder.cheer else "" }}></label>
   </fieldset>
 
   <fieldset>

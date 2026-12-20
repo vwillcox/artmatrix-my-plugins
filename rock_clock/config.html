@@ -14,6 +14,7 @@
       <label><input type="radio" name="look" value="neon" {{ "checked" if placeholder.look == "neon" else "" }}>Neon</label>
       <label><input type="radio" name="look" value="white" {{ "checked" if placeholder.look == "white" else "" }}>White</label>
     </div>
+    <label class="switch"><span>Use the CheerLights colour<small>The time's digits take the CheerLights colour, which anyone can change at cheerlights.com. It's checked over the internet while the clock is on screen, and the digits flash into a new colour</small></span><input type="checkbox" role="switch" name="cheer" value="on" {{ "checked" if placeholder.cheer else "" }}></label>
   </fieldset>
 
   <fieldset>

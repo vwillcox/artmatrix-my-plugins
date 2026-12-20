@@ -10,6 +10,7 @@ Show a tour of the reefs (all of them, a region, or just the healthy or bleachin
 ones), one reef, or a demo that steps through every alert level.
 """
 
+import random
 import time
 
 from plugin_config import plugin_config
@@ -18,6 +19,7 @@ HERE = __name__
 reefs = __import__(HERE + "/reefs")
 noaa = __import__(HERE + "/noaa")
 scene_module = __import__(HERE + "/scene")
+artsound = __import__(HERE + "/artsound")
 
 SHOWS = ("tour", "one", "demo")
 SECONDS = (20, 30, 60, 120)
@@ -31,6 +33,7 @@ cfg = plugin_config("coral_reefs", {
     "seconds": 30,           # each reef in the tour, one of SECONDS
     "labels": "arrival",     # one of LABELS
     "units": "celsius",      # or fahrenheit
+    "sound": "on",       # through a Tiny FX W on the Qw/ST port; how loud is the Art Matrix's own setting
 })
 show = cfg["show"] if cfg["show"] in SHOWS else "tour"
 reef = cfg["reef"] if cfg["reef"] in reefs.BY_ID else "gbr_northern"
@@ -39,6 +42,7 @@ kind = cfg["kind"] if cfg["kind"] in [k[0] for k in reefs.KINDS] else "any"
 seconds = cfg["seconds"] if cfg["seconds"] in SECONDS else 30
 labels = cfg["labels"] if cfg["labels"] in LABELS else "arrival"
 units = cfg["units"] if cfg["units"] in ("celsius", "fahrenheit") else "celsius"
+sound_level = "off" if cfg.get("sound") == "off" else "on"  # (older settings said quiet, normal or loud)
 
 DEMO_SECONDS = 15
 CARD_SECONDS = 6      # the name and state show this long when a reef comes on
@@ -282,6 +286,7 @@ def update():
         if show != "demo" and (reading_of(first) is None or unsure) and waited < (WAIT_LONG_MS if unsure else WAIT_MS):
             draw_waiting()
             last_screen = screen
+            hear(dt)
             return
         none_match = tour_list()[1]
         go_to(first, step)
@@ -313,6 +318,64 @@ def update():
         screen.blit(previous, 0, 0)
         screen.alpha = 255
     last_screen = screen
+    hear(dt)
+
+
+# the sounds ------------------------------------------------------------------
+# played by a Tiny FX W on the Qw/ST port (artsound); without one this costs nothing.
+# A healthy reef is noisy: snapping shrimp crackle all through it and fish grunt and
+# pop. A bleached one goes quiet. Slot 0 the water, slot 1 the shrimp
+snd = artsound.Sound(sound_level)
+FISH = ("r_fish1", "r_fish2", "r_fish3")
+BUBBLES = ("r_bubble1", "r_bubble2", "r_bubble3")
+DOLPHINS = ("r_dolphin1", "r_dolphin2")
+WHALES = ("r_whale1", "r_whale2")
+CALLERS = {"dolphin": DOLPHINS}  # (no sea lion recording free to share was found)
+heard_visitor = None
+fish_in = 3.0
+bubble_in = 6.0
+whale_in = 45.0
+sound_said = False
+
+
+def hear(dt):
+    global heard_visitor, fish_in, bubble_in, whale_in, sound_said
+    try:
+        if scene is None:
+            snd.bed(0, None)
+            snd.bed(1, None)
+            snd.update()
+            return
+        pale, dead = scene.pale, scene.dead
+        snd.bed(0, "r_bed", 0.5, 2500)
+        snd.bed(1, "r_shrimp", 0.62 * (1 - 0.85 * dead) * (1 - 0.3 * pale), 2500)
+        fish_in -= dt * (0.4 + len(scene.fish) / 10) * (1 - 0.7 * dead)
+        if fish_in <= 0:
+            fish_in = random.uniform(2, 7)
+            snd.play(random.choice(FISH), 0.22 + 0.15 * random.random())
+        bubble_in -= dt
+        if bubble_in <= 0:
+            bubble_in = random.uniform(4, 12)
+            snd.play(random.choice(BUBBLES), 0.28)
+        # dolphins whistle as they come by, and now and then while they pass
+        v = scene.visitor
+        calls = CALLERS.get(v.kind) if v is not None else None
+        if calls:
+            if v is not heard_visitor:
+                snd.play(random.choice(calls), 0.42, random.randint(0, 800))
+            elif random.random() < dt * 0.25:
+                snd.play(random.choice(calls), 0.32)
+        heard_visitor = v
+        # whale song, far off, now and then
+        whale_in -= dt
+        if whale_in <= 0:
+            whale_in = random.uniform(60, 150)
+            snd.play(random.choice(WHALES), 0.22)
+        snd.update()
+    except Exception as e:  # never let the sound spoil the picture
+        if not sound_said:
+            sound_said = True
+            print("coral reefs: sound:", repr(e))
 
 
 # for the settings page ------------------------------------------------------

@@ -1,0 +1,66 @@
+<style>
+  .plugin-config .advent .presets { grid-template-columns: repeat(2, 1fr); }
+  .plugin-config .advent .presets > label { text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+  .plugin-config .advent label.check { display: flex; align-items: center; gap: 0.5rem; margin: 0.4rem 0; }
+  .plugin-config .advent label.check input { flex: none; }
+  .plugin-config .advent select, .plugin-config .advent input[type=datetime-local] { width: 100%; box-sizing: border-box; }
+  .plugin-config .advent .status { margin: 0 0 0.6rem; }
+</style>
+
+<form class="advent" method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <p class="status"><small><b>Needs an SD card.</b> The calendar picture and the films are kept on it, in /sd/advent_calendar. Without a card the doors still open, but show their numbers instead of films. {{ "SD card found." if placeholder.S.have_card else "No SD card found." }}</small></p>
+  <p class="status"><small>{{ placeholder.status() }}. Films on the SD card for days: {{ ", ".join([str(d) for d in placeholder.films_found]) or "none yet" }}</small></p>
+
+  <fieldset>
+    <legend>Films</legend>
+    <small>Each time the calendar comes round it opens today's door and plays that day's film. Or it can go on to the earlier days' films, one each time, after today's</small>
+    <div class="presets">
+      <label><input type="radio" name="films" value="today" {{ "checked" if placeholder.films_choice == "today" else "" }}>Today's film</label>
+      <label><input type="radio" name="films" value="tour" {{ "checked" if placeholder.films_choice == "tour" else "" }}>Today's, then earlier days</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Doors open at</legend>
+    <small>Each December day's door opens at this time, by the board's clock and time zone. Before then it glows, still shut</small>
+    <select name="hour">
+        <option value="0" {{ "selected" if placeholder.open_hour == 0 else "" }}>00:00</option>
+        <option value="1" {{ "selected" if placeholder.open_hour == 1 else "" }}>01:00</option>
+        <option value="2" {{ "selected" if placeholder.open_hour == 2 else "" }}>02:00</option>
+        <option value="3" {{ "selected" if placeholder.open_hour == 3 else "" }}>03:00</option>
+        <option value="4" {{ "selected" if placeholder.open_hour == 4 else "" }}>04:00</option>
+        <option value="5" {{ "selected" if placeholder.open_hour == 5 else "" }}>05:00</option>
+        <option value="6" {{ "selected" if placeholder.open_hour == 6 else "" }}>06:00</option>
+        <option value="7" {{ "selected" if placeholder.open_hour == 7 else "" }}>07:00</option>
+        <option value="8" {{ "selected" if placeholder.open_hour == 8 else "" }}>08:00</option>
+        <option value="9" {{ "selected" if placeholder.open_hour == 9 else "" }}>09:00</option>
+        <option value="10" {{ "selected" if placeholder.open_hour == 10 else "" }}>10:00</option>
+        <option value="11" {{ "selected" if placeholder.open_hour == 11 else "" }}>11:00</option>
+        <option value="12" {{ "selected" if placeholder.open_hour == 12 else "" }}>12:00</option>
+        <option value="13" {{ "selected" if placeholder.open_hour == 13 else "" }}>13:00</option>
+        <option value="14" {{ "selected" if placeholder.open_hour == 14 else "" }}>14:00</option>
+        <option value="15" {{ "selected" if placeholder.open_hour == 15 else "" }}>15:00</option>
+        <option value="16" {{ "selected" if placeholder.open_hour == 16 else "" }}>16:00</option>
+        <option value="17" {{ "selected" if placeholder.open_hour == 17 else "" }}>17:00</option>
+        <option value="18" {{ "selected" if placeholder.open_hour == 18 else "" }}>18:00</option>
+        <option value="19" {{ "selected" if placeholder.open_hour == 19 else "" }}>19:00</option>
+        <option value="20" {{ "selected" if placeholder.open_hour == 20 else "" }}>20:00</option>
+        <option value="21" {{ "selected" if placeholder.open_hour == 21 else "" }}>21:00</option>
+        <option value="22" {{ "selected" if placeholder.open_hour == 22 else "" }}>22:00</option>
+        <option value="23" {{ "selected" if placeholder.open_hour == 23 else "" }}>23:00</option>
+    </select>
+  </fieldset>
+
+  <fieldset>
+    <legend>CheerLights</legend>
+    <label class="check"><input type="checkbox" name="cheerlights" value="on" {{ "checked" if placeholder.cheer_on else "" }}>Use the CheerLights colour</label>
+    <small>The fairy lights round the calendar and the glow round today's door take the colour anyone in the world can set at cheerlights.com. It's looked up over the internet every 30 seconds or so while the calendar is showing</small>
+  </fieldset>
+
+  <fieldset>
+    <legend>Test</legend>
+    <label class="check"><input type="checkbox" name="test" value="on" {{ "checked" if placeholder.test_on else "" }}>Pretend it's this date and time</label>
+    <input type="datetime-local" name="pretend" value="{{ placeholder.pretend }}">
+    <small>To see any day's door and film now. The clock runs on from here, and a small TEST shows in the corner. Untick it to go back to the real date</small>
+  </fieldset>
+</form>

@@ -1,10 +1,12 @@
 {
   "plugins": {
+    "advent_calendar": "Advent Calendar",
     "cheerlights": "CheerLights Scenes",
     "coast_road": "Coast Road",
     "coral_reefs": "Coral Reefs",
     "delve": "Delve",
     "foundry": "Foundry",
+    "gingerbread_clock": "Gingerbread Clock",
     "hedge_run": "Hedge Run",
     "last_light": "Last Light",
     "mandelbrot": "Mandelbrot",
@@ -24,6 +26,12 @@
     "weather_scenes": "Weather Scenes"
   },
   "details": {
+    "advent_calendar": {
+      "description": "An advent calendar: today's door opens and a little Blender film plays. Needs an SD card for the films",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "767aac87b7d9"
+    },
     "cheerlights": {
       "description": "Scenes lit in the CheerLights colour that anyone can set",
       "author": "Vincent Willcox",
@@ -37,10 +45,10 @@
       "hash": "b16b121ef8db"
     },
     "coral_reefs": {
-      "description": "The world's coral reefs, healthy or bleached, live from NOAA",
+      "description": "The world's coral reefs, healthy or bleached, live from NOAA. With a Tiny FX W on the Qw/ST port, the reef's sounds too: louder the healthier it is",
       "author": "Vincent Willcox",
       "category": "Information",
-      "hash": "625d7e41063e"
+      "hash": "634090fdaa93"
     },
     "delve": {
       "description": "A cave digger that plays itself: boulders and gems fall and roll, glowmites burst into gems, hunters chase, crystal moss creeps, with a pilot from beginner to expert",
@@ -53,6 +61,12 @@
       "author": "Vincent Willcox",
       "category": "3D",
       "hash": "957ebb3cba47"
+    },
+    "gingerbread_clock": {
+      "description": "The time piped in royal icing on a gingerbread biscuit: each minute a palette knife scrapes off the changing digit and a piping bag pipes the new one; on the hour a fresh biscuit and a gingerbread man with sprinkles. Icing can follow CheerLights",
+      "author": "Vincent Willcox",
+      "category": "Information",
+      "hash": "5b466a86a620"
     },
     "hedge_run": {
       "description": "A hedgehog, a hedge maze and four foxes: a maze chase that plays itself, with a pilot from beginner to expert",
@@ -94,19 +108,19 @@
       "description": "A clock kept by a little ship in a vector rock-blasting game: it shoots each minute's digit apart as the minute turns, and fights a saucer for every hour",
       "author": "Vincent Willcox",
       "category": "Information",
-      "hash": "96af793054e9"
+      "hash": "c564760e5747"
     },
     "santa_tracker": {
-      "description": "December at the North Pole, then Santa's flight to you",
+      "description": "December at the North Pole, then Santa's flight to you. Plays its films from an SD card (/sd/santa_tracker/clips) if they are there, else from its own folder",
       "author": "Vincent Willcox",
       "category": "Information",
-      "hash": "c836d7be80b2"
+      "hash": "7d058c41d4b2"
     },
     "seaside": {
-      "description": "A calm sunny shore: waves lap in over golden sand, which glistens wet and slowly dries. A new scene each time",
+      "description": "A calm sunny shore: waves lap in over golden sand, which glistens wet and slowly dries. A new scene each time. With a Tiny FX W on the Qw/ST port, the sound of the waves and gulls too",
       "author": "Vincent Willcox",
       "category": "Scenes",
-      "hash": "71177f17e9f8"
+      "hash": "feec9e1dfd6b"
     },
     "sky_march": {
       "description": "Marching machines against a ship that plays itself, with a pilot from beginner to expert",
@@ -121,10 +135,10 @@
       "hash": "6070ae79b4c7"
     },
     "stack_clock": {
-      "description": "The time built from falling blocks, over a falling-block game that plays itself: a bar dropped as each minute turns clears the rows and rebuilds the digit",
+      "description": "The time built from falling blocks, over a falling-block game that plays itself: a bar dropped as each minute turns clears the rows and rebuilds the digit; the time can be built in the CheerLights colour",
       "author": "Vincent Willcox",
       "category": "Information",
-      "hash": "80858d2a9e5a"
+      "hash": "a3e0acc675c1"
     },
     "star_swarm": {
       "description": "A space shoot-em-up that plays itself, with a pilot from beginner to expert",
@@ -136,7 +150,7 @@
       "description": "A space trader that plays itself in green wireframe: trading, dogfights, docking and a slowly better ship",
       "author": "Vincent Willcox",
       "category": "Scenes",
-      "hash": "73bca157f7e3"
+      "hash": "6be0d07dbb35"
     },
     "video_player": {
       "description": "Plays video clips, and video streamed from your computer",
@@ -148,13 +162,13 @@
       "description": "A tube shooter that plays itself: sixteen glowing wireframe tubes, with a pilot from beginner to expert",
       "author": "Vincent Willcox",
       "category": "Scenes",
-      "hash": "7f4c1756eab8"
+      "hash": "187ad327a1af"
     },
     "weather_scenes": {
-      "description": "The weather outside, as an animated landscape",
+      "description": "The weather outside, as an animated landscape. With a Tiny FX W on the Qw/ST port, its sounds too: rain, wind, thunder, birds",
       "author": "Vincent Willcox",
       "category": "Information",
-      "hash": "2978b630294e"
+      "hash": "f1a3183df668"
     }
   }
 }

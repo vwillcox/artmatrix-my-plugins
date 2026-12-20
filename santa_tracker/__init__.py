@@ -20,9 +20,11 @@ and time you like, running at life's speed or faster. Either way a small "test" 
 the corner says the date on screen isn't the real one.
 """
 import math
+import os
 import struct
 import time
 
+import machine
 import timezones
 from plugin_config import plugin_config
 
@@ -364,46 +366,368 @@ def plan(now):
 
 # ---- the films --------------------------------------------------------------------
 
+# The films are read from the SD card if it has them, in /sd/santa_tracker/clips, or else
+# from the plugin's own clips/ folder; a film in neither place is skipped (its scenes run
+# on a plain night sky). The card is slow, so a film from it is read into memory a piece
+# a frame, in whatever time the frame has left, and kept there; frames show as soon as
+# they're in. From the plugin's folder (flash, fast) each frame is read as it's drawn.
+CARD_CLIPS = "/sd/santa_tracker/clips"
+OWN_CLIPS = HERE + "/clips"
+FILMS = ("pole", "checking", "workshop", "practice", "loading", "takeoff", "flying", "globe", "drop", "morning")
+
+# main.py runs the card's bus at about 1.3 MHz, some 75 kB a second. This card is happy
+# at 8 MHz (Video Player and Advent Calendar run it so), so it's set to that; a card that
+# can't keep up goes back to how it was. It's left alone if the card has no films
+FAST_BAUD = 8_000_000
+SLOW_BAUD = 1_320_000
+# what a read of n bytes costs, about: COST_US + n * COST_KB_US / 1024 (measured: ~2.4 ms
+# plus 3.6 us a byte at 8 MHz, 10 us a byte at main.py's speed), and the most a read takes
+COST_US = 3000
+COST_KB_US = 11000
+PIECE = 512
+
+
+def card_speed(baud):
+    pin = machine.Pin
+    machine.SPI(0, baudrate=baud, polarity=0, phase=0, sck=pin.board.SD_SCLK, mosi=pin.board.SD_CMD,
+                miso=pin.board.SD_SD0)
+
+
+def listed(folder):
+    try:
+        return set(n[:-5] for n in os.listdir(folder) if n.endswith(".clip"))
+    except OSError:
+        return set()
+
+
+on_card = set()
+try:
+    if "sd" in os.listdir("/"):
+        on_card = listed(CARD_CLIPS)
+except OSError:
+    pass
+if on_card:
+    try:
+        card_speed(FAST_BAUD)
+        os.statvfs("/sd")
+        os.listdir(CARD_CLIPS)
+        COST_KB_US = 4000
+        PIECE = 2048
+    except (OSError, AttributeError, ValueError):
+        try:
+            card_speed(SLOW_BAUD)
+        except (OSError, AttributeError, ValueError):
+            pass
+on_flash = listed(OWN_CLIPS)
+
+# for the settings page: where the films are coming from
+_card = sum(1 for n in FILMS if n in on_card)
+_flash = sum(1 for n in FILMS if n in on_flash and n not in on_card)
+if _card == len(FILMS):
+    film_note = "SD card found, with all %d films." % _card
+elif _card:
+    film_note = "SD card found, with %d of the %d films; %s." % (
+        _card, len(FILMS), "%d more play from the plugin's folder" % _flash if _flash else "the others are skipped")
+elif _flash:
+    film_note = "No films on an SD card: playing the %d in the plugin's folder." % _flash
+else:
+    film_note = "No films found: the scenes run without them."
+
 # no frame is bigger than this: tools/pack.py says how big the biggest is
 BIGGEST = 12 * 1024
 frame = bytearray(BIGGEST)
 frame_view = memoryview(frame)
+# a film from the card is kept in pieces this big, got as they're needed, so no frame
+# waits for one big allocation
+CHUNK = 32 * 1024
+# a frame has this long, in us, and the card is read in what's left of it, for this long
+# at most
+FRAME_US = 24000
+CARD_US = 14000
+# the slowest read of the card so far, in us, for testing
+slowest_read = 0
+NIGHT = color.rgb(4, 6, 24)
+# the last frame put on the screen, kept as a picture: the films run at 12 frames a second
+# and the screen is drawn about three times as often, so most frames copy this (2 ms)
+# rather than unpacking the JPEG again (14 ms), which leaves time for reading the card
+still = image(128, 128)
+still_name = None
+still_index = -1
 
 
 class Clip:
-    """One of the films in clips/: any of its frames can be put on the screen."""
+    """One of the films: any of its frames can be put on the screen. A film that can't be
+    found or read has one frame, a plain night sky."""
 
-    def __init__(self, name):
+    def __init__(self, name, jump=False):
         self.name = name
-        self.file = open(f"{HERE}/clips/{name}.clip", "rb")
-        magic, fps, self.frames = struct.unpack("<4sHH", self.file.read(8))
+        self.frames = 1
+        self.fps = 12
+        self.seconds = LOOPS.get(name, 4.0)
+        self.file = None
+        self.chunks = None  # from the card: the film in memory, in CHUNK pieces
+        self.jump = jump  # read whichever frame is wanted first (the globe), not in order
+        self.loaded = True
+        if name in on_card:
+            path = f"{CARD_CLIPS}/{name}.clip"
+        elif name in on_flash:
+            path = f"{OWN_CLIPS}/{name}.clip"
+        else:
+            return
+        try:
+            self.file = open(path, "rb")
+            magic, fps, frames = struct.unpack("<4sHH", self.file.read(8))
+            starts = struct.unpack(f"<{frames + 1}I", self.file.read(4 * (frames + 1)))
+            if magic != b"STC1" or not frames or not fps:
+                raise ValueError("not a film")
+        except (OSError, ValueError) as e:
+            print("santa_tracker: film", name, repr(e))
+            self.close()
+            return
+        self.frames = frames
         self.fps = fps / 100
-        self.starts = struct.unpack(f"<{self.frames + 1}I", self.file.read(4 * (self.frames + 1)))
-        self.seconds = self.frames / self.fps
+        self.starts = starts
+        self.seconds = frames / self.fps
+        if name in on_card:
+            self.loaded = False
+            self.base = starts[0]
+            self.chunks = [None] * ((starts[-1] - self.base + CHUNK - 1) // CHUNK)
+            self.have = bytearray(frames)  # 1 for each frame that's in
+            self.count = 0  # frames in
+            self.reading = None  # the frame being read, and how much of it is in
+            self.got = 0
+            self.at = 8 + 4 * (frames + 1)  # where the file is
+            self.wanted = 0
 
     def draw(self, index, onto=None):
-        start = self.starts[index]
-        size = self.starts[index + 1] - start
-        self.file.seek(start)
-        self.file.readinto(frame_view[:size])
-        (onto or screen).load_into(frame_view[:size])
+        global loading, urgent
+        onto = onto or screen
+        if self.chunks is None:
+            if self.file is None:
+                onto.pen = NIGHT
+                onto.clear()
+                return
+            if self.again(index, onto):
+                return
+            start = self.starts[index]
+            size = self.starts[index + 1] - start
+            self.file.seek(start)
+            self.file.readinto(frame_view[:size])
+            self.put(index, frame_view[:size], onto)
+            return
+        if not self.loaded:
+            self.wanted = index
+            loading = self
+            urgent = True
+        if not self.have[index]:
+            # not in yet: the last frame before it that is, or the night sky
+            while index >= 0 and not self.have[index]:
+                index -= 1
+            if index < 0:
+                onto.pen = NIGHT
+                onto.clear()
+                return
+        if self.again(index, onto):
+            return
+        a = self.starts[index] - self.base
+        b = self.starts[index + 1] - self.base
+        k = a // CHUNK
+        if (b - 1) // CHUNK == k:
+            self.put(index, self.chunks[k][a - k * CHUNK:b - k * CHUNK], onto)
+        else:
+            # it spans two pieces: put it together first
+            split = (k + 1) * CHUNK - a
+            frame_view[:split] = self.chunks[k][a - k * CHUNK:]
+            frame_view[split:b - a] = self.chunks[k + 1][:b - a - split]
+            self.put(index, frame_view[:b - a], onto)
+
+    def again(self, index, onto):
+        # the screen's last frame again: copied from the still
+        if onto is screen and still_index == index and still_name == self.name:
+            screen.blit(still, 0, 0)
+            return True
+        return False
+
+    def put(self, index, jpeg, onto):
+        global still_name, still_index, decoded
+        decoded = True
+        onto.load_into(jpeg)
+        if onto is screen:
+            still.blit(screen, 0, 0)
+            still_name = self.name
+            still_index = index
+
+    def next_frame(self):
+        # which frame to read next: the one wanted if it's a film you can jump about in,
+        # else the first not in after it, going round
+        if self.jump and not self.have[self.wanted]:
+            return self.wanted
+        i = self.wanted if self.jump else 0
+        for _ in range(self.frames):
+            if not self.have[i]:
+                return i
+            i = (i + 1) % self.frames
+        return None
+
+    def load(self, until, must, least=0):
+        """Reads the card until about ticks_us `until`; if `must`, at least once even when
+        there's no time left, `least` bytes if that's given. True when the film is all in."""
+        global slowest_read
+        first = True
+        try:
+            while not self.loaded:
+                if self.reading is None:
+                    self.reading = self.next_frame()
+                    self.got = 0
+                    if self.reading is None:
+                        self.finish()
+                        break
+                i = self.reading
+                where = self.starts[i] + self.got
+                size = self.starts[i + 1] - where
+                off = where - self.base
+                k = off // CHUNK
+                n = min(size, PIECE, (k + 1) * CHUNK - off)
+                cost = COST_US + n * COST_KB_US // 1024
+                if self.chunks[k] is None:
+                    cost += 6000
+                if time.ticks_diff(until, time.ticks_us()) < cost:
+                    if not (first and must):
+                        return False
+                    n = min(n, least or n)
+                first = False
+                if self.chunks[k] is None:
+                    self.chunks[k] = memoryview(bytearray(CHUNK))
+                if self.at != where:
+                    self.file.seek(where)
+                t = time.ticks_us()
+                got = self.file.readinto(self.chunks[k][off - k * CHUNK:off - k * CHUNK + n])
+                took = time.ticks_diff(time.ticks_us(), t)
+                if took > slowest_read:
+                    slowest_read = took
+                if not got:
+                    raise OSError("film ends early")
+                self.at = where + got
+                self.got += got
+                if self.got >= self.starts[i + 1] - self.starts[i]:
+                    self.have[i] = 1
+                    self.count += 1
+                    self.reading = None
+        except OSError as e:
+            # what's in stays in; the rest of it is the night sky
+            print("santa_tracker: reading film", self.name, repr(e))
+            self.finish()
+        return self.loaded
+
+    def finish(self):
+        # all in, or as much as could be read: frames not in show as the one before
+        self.loaded = True
+        self.close()
 
     def close(self):
-        self.file.close()
+        if self.file is not None:
+            try:
+                self.file.close()
+            except OSError:
+                pass
+        self.file = None
 
 
-# the film showing, and the globe, which stays open on the night
+# the films in hand by name: those from the card stay in memory while their playlist is
+# on. The globe stays in memory all night. `loading` is the film being read from the
+# card, `urgent` says it's on screen now, waiting, and `decoded` that this frame unpacked
+# a JPEG, so has no time to spare for the card
+films = {}
 playing = None
+loading = None
+urgent = False
+decoded = False
 globe = None
 
 
 def film(name):
     global playing
-    if playing is None or playing.name != name:
-        if playing is not None:
+    clip = films.get(name)
+    if clip is None:
+        if playing is not None and playing.chunks is None:
+            # one from flash needs nothing kept: shut it
             playing.close()
-        playing = Clip(name)
-    return playing
+            films.pop(playing.name, None)
+        clip = films[name] = Clip(name)
+    playing = clip
+    return clip
+
+
+def globe_film():
+    global globe
+    if globe is None:
+        globe = Clip("globe", True)
+    return globe
+
+
+def keep_films(names):
+    """Lets go of the films in hand that aren't in `names`."""
+    global playing, loading, globe
+    for name in list(films):
+        if name not in names:
+            clip = films.pop(name)
+            clip.close()
+            if clip is playing:
+                playing = None
+            if clip is loading:
+                loading = None
+    if globe is not None and "globe" not in names:
+        globe.close()
+        if globe is loading:
+            loading = None
+        globe = None
+
+
+def load_films(start, wanted):
+    """Reads the card in what's left of the frame that began at ticks_us `start`: the film
+    on screen first, then the rest of `wanted`, the films its playlist will want."""
+    global loading, urgent, decoded
+    until = time.ticks_add(start, FRAME_US)
+    most = time.ticks_add(time.ticks_us(), CARD_US)
+    if time.ticks_diff(most, until) < 0:
+        until = most
+    # the film on screen waiting for the card gets a read every frame that didn't unpack one
+    was_decoded = decoded
+    must = urgent and not decoded
+    urgent = decoded = False
+    if loading is not None and not loading.loaded:
+        # the film on screen, or one for later (a small read, see below)
+        loading.load(until, must or not was_decoded, 0 if must else 512)
+        return
+    loading = None
+    for name in wanted:
+        if name not in on_card:
+            continue
+        clip = globe if name == "globe" else films.get(name)
+        if clip is None:
+            # opening one reads its table of frames: not in a frame that unpacked a JPEG
+            if not was_decoded:
+                if name == "globe":
+                    globe_film()
+                else:
+                    films[name] = Clip(name)
+            return
+        if not clip.loaded:
+            # a film for later: a small read in a frame that has no time for more, if it
+            # didn't unpack a JPEG, so over a few minutes it's in, ready
+            loading = clip
+            clip.load(until, not was_decoded, 512)
+            return
+
+
+def films_for(key, scenes):
+    """The films a playlist will want, in the order they'll be wanted."""
+    names = [name for name, _ in scenes] if scenes else []
+    if key == "advent24":
+        names.append("takeoff")
+    if key in ("takeoff", "flight", "visit"):
+        names += ["globe", "flying", "drop"]
+    return names
 
 
 # ---- drawing ----------------------------------------------------------------------
@@ -474,6 +798,9 @@ def test_mark():
 
 
 # ---- the globe --------------------------------------------------------------------
+
+# the close-up maps are got ready once, the first time the globe shows
+night_started = False
 
 # the globe film has GLOBE_FRAMES views a turn apart, the first with longitude -180
 # in the middle, seen from GLOBE_TILT degrees north. tools/pack.py puts the world at
@@ -1123,9 +1450,10 @@ def distance_line(km):
 
 
 def draw_globe(since, ticks):
-    global globe, getting_ready, zoom, close, zoom_ticks
-    if globe is None:
-        globe = Clip("globe")
+    global night_started, getting_ready, zoom, close, zoom_ticks
+    globe_film()
+    if not night_started:
+        night_started = True
         if location:
             getting_ready = get_ready()
     a, b, heading, there, presents = whereabouts(since)
@@ -1254,10 +1582,18 @@ def draw_visit(at):
 # the playlist in hand: its key, when it started, and the scene of it that's showing
 playlist_key = None
 playlist_started = 0
+wanted = ()  # the films the playlist will want
 
 
 def update():
-    global playlist_key, playlist_started
+    start = time.ticks_us()
+    draw_frame()
+    if on_card:
+        load_films(start, wanted)
+
+
+def draw_frame():
+    global playlist_key, playlist_started, wanted
 
     ticks = time.ticks_diff(time.ticks_ms(), started)
     now = clock()
@@ -1272,6 +1608,8 @@ def update():
     if key != playlist_key:
         playlist_key = key
         playlist_started = ticks
+        wanted = films_for(key, scenes)
+        keep_films(wanted)
     at = (ticks - playlist_started) / 1000
 
     if key == "visit":

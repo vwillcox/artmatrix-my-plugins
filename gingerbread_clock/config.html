@@ -1,0 +1,39 @@
+<style>
+  .plugin-config .ginger .presets.three { grid-template-columns: repeat(3, 1fr); }
+  .plugin-config .ginger .presets > label { gap: 0.4em; }
+  .plugin-config .ginger .dot { flex: none; width: 0.8em; height: 0.8em; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); }
+  /* a switch on the right of its words, as on the board's own settings page */
+  .plugin-config .ginger .switch { display: flex; align-items: center; gap: 1rem; }
+  .plugin-config .ginger .switch > span { flex: 1; }
+</style>
+
+<form class="ginger" method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Clock</legend>
+    <div class="presets">
+      <label><input type="radio" name="hours" value="24" {{ "checked" if not placeholder.twelve else "" }}>24-hour</label>
+      <label><input type="radio" name="hours" value="12" {{ "checked" if placeholder.twelve else "" }}>12-hour</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Icing</legend>
+    <small>The colour the time is piped in</small>
+    <div class="presets three">
+      <label><input type="radio" name="icing" value="white" {{ "checked" if placeholder.icing == "white" else "" }}><span class="dot" style="background:#f4f1ea"></span>White</label>
+      <label><input type="radio" name="icing" value="pink" {{ "checked" if placeholder.icing == "pink" else "" }}><span class="dot" style="background:#ff78af"></span>Pink</label>
+      <label><input type="radio" name="icing" value="mint" {{ "checked" if placeholder.icing == "mint" else "" }}><span class="dot" style="background:#64eba0"></span>Mint</label>
+      <label><input type="radio" name="icing" value="lemon" {{ "checked" if placeholder.icing == "lemon" else "" }}><span class="dot" style="background:#ffdc46"></span>Lemon</label>
+      <label><input type="radio" name="icing" value="sky" {{ "checked" if placeholder.icing == "sky" else "" }}><span class="dot" style="background:#5aaaff"></span>Sky</label>
+      <label><input type="radio" name="icing" value="lilac" {{ "checked" if placeholder.icing == "lilac" else "" }}><span class="dot" style="background:#b482ff"></span>Lilac</label>
+    </div>
+    <label class="switch"><span>Use the CheerLights colour<small>The icing follows the CheerLights colour, which anyone can change at cheerlights.com. It's checked over the internet while the clock is on screen, and a new colour is piped on again</small></span><input type="checkbox" role="switch" name="cheer" value="on" {{ "checked" if placeholder.cheer else "" }}></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Demo</legend>
+    <label class="switch"><span>Run time fast<small>A minute every few seconds, round each hour, to see the knife, the piping bag and the hour's gingerbread man. Turn it off to tell the time again</small></span><input type="checkbox" role="switch" name="demo" value="on" {{ "checked" if placeholder.demo else "" }}></label>
+  </fieldset>
+</form>
+
+<p><small>The time is piped in royal icing on a gingerbread biscuit. As each minute turns, a palette knife scrapes off the digit that changes and a piping bag pipes the new one. On the hour a fresh biscuit slides in, the whole time is piped on it, and a gingerbread man runs in and throws sprinkles. These only play out while the clock is on screen.</small></p>

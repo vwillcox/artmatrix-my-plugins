@@ -1,8 +1,8 @@
 {
   "name": "Stack Clock",
-  "version": "0.1.0",
-  "hash": "80858d2a9e5a",
-  "description": "The time built from falling blocks, over a falling-block game that plays itself: a bar dropped as each minute turns clears the rows and rebuilds the digit",
+  "version": "0.2.0",
+  "hash": "a3e0acc675c1",
+  "description": "The time built from falling blocks, over a falling-block game that plays itself: a bar dropped as each minute turns clears the rows and rebuilds the digit; the time can be built in the CheerLights colour",
   "author": "Vincent Willcox",
   "category": "Information",
   "requires_internet": false,

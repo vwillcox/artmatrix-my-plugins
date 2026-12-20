@@ -30,6 +30,8 @@
 </style>
 
 <form method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <p style="margin: 0 0 0.6rem;"><small><b>The films are read from the SD card</b>, in /sd/santa_tracker/clips. Without them there, the films in the plugin's own folder play if it has them, or else the scenes run without their films. {{ placeholder.film_note }}</small></p>
+
   <label>Your house
     <small>Click the map to say where Santa should stop, or type coordinates below. Leave them blank to use the Weather plugin's location.</small>
     <div id="map" style="height: 300px; margin: 0.5em 0;"></div>

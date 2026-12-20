@@ -2,7 +2,9 @@
 # between the stars of a procedural galaxy, fights pirates, mines rocks, docks at
 # spinning stations and slowly buys a better ship, with a director choosing the shots.
 # there are no words on screen: everything is shown by the pictures, gauges and radar.
-# the career is saved after every visit to a station
+# the career is saved after every visit to a station. with "cheer" on, the green
+# phosphor takes the CheerLights colour, read over plain HTTP while the game is on screen,
+# at most every 30 s and only while docked at a station
 import gc
 import json
 import os
@@ -21,11 +23,102 @@ cfg = plugin_config(NAME, {
     "personality": "trader",  # what they do with their life
     "pace": "normal",  # how fast the game runs
     "glow": "off",  # phosphor afterglow behind moving lines
+    "cheer": "off",  # the phosphor in the CheerLights colour
 })
 skill = cfg["skill"] if cfg["skill"] in SKILLS else "capable"
 personality = cfg["personality"] if cfg["personality"] in PERSONALITIES else "trader"
 pace = cfg["pace"] if cfg["pace"] in PACES else "normal"
 glow = cfg["glow"] == "on"
+cheer = cfg["cheer"] == "on"
+
+
+# main.py drops this module from sys.modules when its settings are saved, so the
+# CheerLights feed is kept on an object under a key of its own. the key reads as this
+# plugin's, so main.py lets it go when the plugin is switched off
+class Keep:
+    pass
+
+
+KEY = "plugins." + NAME + ".keep"
+K = sys.modules.get(KEY)
+if K is None:
+    K = Keep()
+    K.feed = None
+    sys.modules[KEY] = K
+
+# how each CheerLights colour shows on the panel (the feed's web colours are dim or muddy
+# as light), as the CheerLights Scenes plugin has them
+VIVID = {
+    "red": (255, 0, 0), "green": (0, 255, 0), "blue": (0, 48, 255), "cyan": (0, 255, 230),
+    "white": (255, 255, 255), "warmwhite": (255, 190, 110), "oldlace": (255, 190, 110),
+    "purple": (150, 0, 255), "magenta": (255, 0, 200), "yellow": (255, 220, 0),
+    "orange": (255, 100, 0), "pink": (255, 80, 150),
+}
+POLL_MS = 30000
+RETRY_MS = 60000
+
+
+class Feed:
+    # the latest colour from ThingSpeak channel 1417 over plain HTTP (no TLS handshake to
+    # stall a frame); as the Gingerbread Clock reads it
+    def __init__(self):
+        from fetch import AsyncFetch
+
+        self.AsyncFetch = AsyncFetch
+        self.api = AsyncFetch("api.thingspeak.com", use_tls=False, timeout=10)
+        self.api.on_complete(self._done)
+        self.api.on_error(self._failed)
+        self.busy = False
+        self.next_at = None
+        self.colour = None
+        self.known = False  # a colour has been read
+        self.serial = 0  # goes up when the colour changes
+
+    def due(self):
+        return self.next_at is None or time.ticks_diff(time.ticks_ms(), self.next_at) >= 0
+
+    def update(self):
+        t = time.ticks_ms()
+        if not self.busy:
+            if not self.due():
+                return
+            try:
+                self.api.fetch("/channels/1417/feeds.json?results=1", interval=0)
+            except Exception:  # noqa: BLE001
+                self.api.reset()
+                self.next_at = time.ticks_add(t, RETRY_MS)
+                return
+            self.busy = True
+        try:
+            status = self.api.update()
+        except Exception as e:  # noqa: BLE001
+            print(NAME + ": cheerlights poll failed:", repr(e))
+            self.busy = False
+            self.next_at = time.ticks_add(t, RETRY_MS)
+            return
+        if status == self.AsyncFetch.DONE or status == self.AsyncFetch.ERROR:
+            self.busy = False
+
+    def _failed(self, fetch):
+        self.next_at = time.ticks_add(time.ticks_ms(), RETRY_MS)
+        return True
+
+    def _done(self, fetch):
+        self.next_at = time.ticks_add(time.ticks_ms(), POLL_MS)
+        try:
+            name = (fetch.to_json()["feeds"][-1].get("field1") or "").strip().lower()
+        except Exception:  # noqa: BLE001
+            return
+        rgb = VIVID.get(name)
+        if rgb is not None and (not self.known or rgb != self.colour):
+            self.colour = rgb
+            self.known = True
+            self.serial += 1
+
+
+def cheer_colour():
+    f = K.feed
+    return f.colour if cheer and f is not None and f.known else None
 
 
 def save_path():
@@ -66,7 +159,7 @@ def loader(step):
     if w is None:
         return
     w.frame(128, 128)
-    ink = w.ink(60, 200, 110)
+    ink = w.ink(*w.tint((60, 200, 110), cheer_colour()))
     for k in range(step + 1):
         w.ring(screen, w.params, 64, 64, 8 + k * 12, ink)
 
@@ -81,6 +174,8 @@ def build():
     sp.S, sp.H, sp.G = sh, hu, g
     vi.setup(wi, hu, sp, sh, g)
     sc.setup(wi, g, mk, sh, hu, parts["starmap"])
+    # the modules outlive a settings save, so they may still be in the last colour
+    vi.paint(cheer_colour(), sc)
     di.setup(sp, vi, ca)
     career, found = ca.load(SAVE, personality, skill)
     sp.CAREER = career
@@ -94,6 +189,7 @@ def build():
 
     game = di.Director(world, view, screens, pilot, career, {"pace": PACES[pace], "glow": glow}, save)
     game.dock(arrived=False, resume=found)
+    K.painted = K.feed.serial if K.feed is not None else 0
 
 
 def update():
@@ -119,7 +215,7 @@ def update():
 
 
 def run():
-    global loading, last, game
+    global loading, last, game, shown
     now = time.ticks_ms()
     if game is None:
         if loading < len(LOAD_ORDER):
@@ -130,14 +226,46 @@ def run():
             loader(loading)
             return
         build()
-        last = now
+        last = shown = now
     gap = time.ticks_diff(now, last) / 1000 if last is not None else 0.033
     last = now
     if gap > 0.5:
         # we've been off screen: carry on from something worth seeing
         game.resume()
         gap = 0.033
+        shown = now
     game.frame(min(gap, 0.05))
+    if cheer:
+        poll(now)
+
+
+shown = 0  # when the game last came on screen
+
+
+def poll(now):
+    # the feed is read, and a new colour painted on, only while docked at a station, where
+    # the screens are calm, and not as the game fades in (main.py's fades want quick
+    # frames). on the board the first read stalls a frame about 280 ms (DNS) and a
+    # repaint about 190 ms, which would show in flight
+    f = K.feed
+    g = game
+    quiet = g.mode == "docked" and time.ticks_diff(now, shown) > 2500
+    if f is None:
+        if not quiet:
+            return
+        try:
+            f = K.feed = Feed()
+        except Exception as e:  # noqa: BLE001
+            print(NAME + ": no cheerlights:", repr(e))
+            return
+    if f.busy or (quiet and f.due()):
+        f.update()
+    if f.serial != K.painted and quiet:
+        # a new colour: repaint everything that holds the old one
+        K.painted = f.serial
+        parts["view"].paint(f.colour, parts["screens"])
+        g.v.repaint()
+        g.s.repaint()
 
 
 # ---------------------------------------------------------------- the settings page
@@ -147,6 +275,7 @@ def process_config(form):
                          ("glow", ("on", "off"))):
         value = form.get(key, cfg[key])
         out[key] = value if value in choices else cfg[key]
+    out["cheer"] = "on" if form.get("cheer") == "on" else "off"  # an unticked box isn't posted
     with open(__name__ + "/config.json", "w") as f:
         json.dump(out, f)
     if form.get("restart") == "yes":

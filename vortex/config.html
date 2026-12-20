@@ -33,6 +33,11 @@
     </div>
   </fieldset>
 
+  <fieldset>
+    <legend>CheerLights</legend>
+    <label class="switch"><span>Use the CheerLights colour<small>The tube follows the CheerLights colour, which anyone can change at cheerlights.com. It's checked over the internet while Vortex is on screen, between tubes, so a new colour shows on the next tube</small></span><input type="checkbox" role="switch" name="cheer" value="on" {{ "checked" if placeholder.cheer else "" }}></label>
+  </fieldset>
+
   <label><input type="checkbox" name="forget" value="yes"> Forget past games
     <small>The record below is cleared when the settings are saved</small>
   </label>
