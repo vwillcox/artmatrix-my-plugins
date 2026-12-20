@@ -1,7 +1,7 @@
 {
   "name": "Stack Clock",
-  "version": "0.2.0",
-  "hash": "a3e0acc675c1",
+  "version": "0.3.0",
+  "hash": "16be16778190",
   "description": "The time built from falling blocks, over a falling-block game that plays itself: a bar dropped as each minute turns clears the rows and rebuilds the digit; the time can be built in the CheerLights colour",
   "author": "Vincent Willcox",
   "category": "Information",
@@ -14,6 +14,10 @@
     [
       "plugins/stack_clock/art.mpy",
       "art.mpy"
+    ],
+    [
+      "plugins/stack_clock/cheer.mpy",
+      "cheer.mpy"
     ],
     [
       "plugins/stack_clock/config.html",

@@ -1,7 +1,7 @@
 {
   "name": "Vortex",
-  "version": "0.2.0",
-  "hash": "187ad327a1af",
+  "version": "0.3.0",
+  "hash": "6da136a91abb",
   "description": "A tube shooter that plays itself: sixteen glowing wireframe tubes, with a pilot from beginner to expert",
   "author": "Vincent Willcox",
   "category": "Scenes",
@@ -14,6 +14,10 @@
     [
       "plugins/vortex/art.mpy",
       "art.mpy"
+    ],
+    [
+      "plugins/vortex/cheer.mpy",
+      "cheer.mpy"
     ],
     [
       "plugins/vortex/config.html",

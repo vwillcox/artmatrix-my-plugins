@@ -150,8 +150,6 @@ def update():
     last = now
     ctx.back = gap > BACK
     dt = 33 if ctx.back else min(gap, 100)
-    if ctx.back:
-        FEED.now()
     ctx.t += dt
     try:
         FEED.update()

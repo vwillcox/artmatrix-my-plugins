@@ -2,9 +2,10 @@
 # ship clears the rocks drifting above and below the digits; as each minute turns it
 # shoots the changing digit apart and the pieces spin back together as the new one. before
 # each hour a saucer comes to fight it, and its blast on the hour breaks the whole time.
-# no words on screen. an optional switch colours the time in the CheerLights colour (read
-# over plain HTTP only while the clock is on screen, at most every 30 s, and only when no
-# minute or hour is being played out)
+# no words on screen. an optional switch colours the time in the CheerLights colour (from
+# the custom firmware's CheerLights service the moment it changes, or else read over plain
+# HTTP only while the clock is on screen, every 15 s, and only when no minute or hour is
+# being played out: see cheer.py)
 import gc
 import json
 import os
@@ -188,87 +189,29 @@ VIVID = {
     "purple": (150, 0, 255), "magenta": (255, 0, 200), "yellow": (255, 220, 0),
     "orange": (255, 100, 0), "pink": (255, 80, 150),
 }
-POLL_MS = 30000
-RETRY_MS = 60000
-
-
-class Feed:
-    # the latest colour from ThingSpeak channel 1417 over plain HTTP (no TLS handshake to
-    # stall a frame)
-    def __init__(self):
-        from fetch import AsyncFetch
-
-        self.AsyncFetch = AsyncFetch
-        self.api = AsyncFetch("api.thingspeak.com", use_tls=False, timeout=10)
-        self.api.on_complete(self._done)
-        self.api.on_error(self._failed)
-        self.busy = False
-        self.next_at = None
-        self.colour = None
-        self.known = False  # a colour has been read
-
-    def due(self):
-        return self.next_at is None or time.ticks_diff(time.ticks_ms(), self.next_at) >= 0
-
-    def update(self):
-        t = time.ticks_ms()
-        if not self.busy:
-            if not self.due():
-                return
-            try:
-                self.api.fetch("/channels/1417/feeds.json?results=1", interval=0)
-            except Exception:
-                self.api.reset()
-                self.next_at = time.ticks_add(t, RETRY_MS)
-                return
-            self.busy = True
-        try:
-            status = self.api.update()
-        except Exception as e:
-            print(NAME + ": cheerlights poll failed:", repr(e))
-            self.busy = False
-            self.next_at = time.ticks_add(t, RETRY_MS)
-            return
-        if status == self.AsyncFetch.DONE or status == self.AsyncFetch.ERROR:
-            self.busy = False
-
-    def _failed(self, fetch):
-        self.next_at = time.ticks_add(time.ticks_ms(), RETRY_MS)
-        return True
-
-    def _done(self, fetch):
-        self.next_at = time.ticks_add(time.ticks_ms(), POLL_MS)
-        try:
-            name = (fetch.to_json()["feeds"][-1].get("field1") or "").strip().lower()
-        except Exception:
-            return
-        if name in VIVID:
-            self.colour = VIVID[name]
-            self.known = True
 
 
 def cheerlights(now, left):
-    # a new colour goes on while the digits are whole (they flash into it); the feed is
-    # read only while nothing is being played out, not in the seconds before a minute (the
-    # first read can stall for DNS) and not while the clock fades in (main.py's fades want
-    # short frames)
+    # a new colour goes on while the digits are whole (they flash into it); a read is
+    # started only while nothing is being played out, not in the seconds before a minute
+    # (the first read can stall for DNS) and not while the clock fades in (main.py's fades
+    # want short frames). cheer.py does the rest
+    global cheer
     f = K.feed
-    whole = not face.busy()
-    if f is not None and f.known and whole and art.tint(f.colour):
-        for i in range(4):
-            face.flash[i] = 0.8
-    quiet = (whole and world.event is None and world.saucer is None and left > 9
-             and time.ticks_diff(now, on_at) > 2500)
     if f is None:
-        if not quiet:
-            return
         try:
-            f = K.feed = Feed()
+            f = K.feed = part("cheer").Cheer(NAME)
         except Exception as e:
             print(NAME + ": no cheerlights:", repr(e))
+            cheer = False
             return
-    if f.busy or (quiet and f.due()):
-        f.update()
+    whole = not face.busy()
+    rgb = VIVID.get(f.name)  # a colour off the palette leaves the last one
+    if rgb is not None and whole and art.tint(rgb):
+        for i in range(4):
+            face.flash[i] = 0.8
+    f.update(whole and world.event is None and world.saucer is None and left > 9
+             and time.ticks_diff(now, on_at) > 2500)
 
 
 # ---------------------------------------------------------------- the settings page

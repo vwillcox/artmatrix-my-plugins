@@ -1,7 +1,7 @@
 {
   "name": "CheerLights Scenes",
-  "version": "0.1.0",
-  "hash": "b7093eec4c8a",
+  "version": "0.2.0",
+  "hash": "54c5d737912d",
   "description": "Scenes lit in the CheerLights colour that anyone can set",
   "author": "Vincent Willcox",
   "category": "Scenes",
@@ -30,6 +30,10 @@
     [
       "plugins/cheerlights/baubleart.mpy",
       "baubleart.mpy"
+    ],
+    [
+      "plugins/cheerlights/cheer.mpy",
+      "cheer.mpy"
     ],
     [
       "plugins/cheerlights/common.mpy",

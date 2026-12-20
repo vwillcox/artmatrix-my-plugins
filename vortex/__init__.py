@@ -2,9 +2,10 @@
 # wireframe tube, shooting down its lanes at the things that climb up them; each level
 # is a new tube, reached by diving down the last one. no words on screen: lives, level
 # and powers are little pictures and dots. after a game, a bar for each recent game.
-# optionally the tube takes the CheerLights colour (polled over plain HTTP only while
-# Vortex is on screen, at most every 30 s, and a poll only starts in the dive between
-# tubes or on the scoreboard after a game)
+# optionally the tube takes the CheerLights colour (from the custom firmware's CheerLights
+# service the moment it changes, or else polled over plain HTTP only while Vortex is on
+# screen, every 15 s, and a poll only starts in the dive between tubes or on the scoreboard
+# after a game: see cheer.py)
 import gc
 import json
 import os
@@ -81,64 +82,7 @@ VIVID = {
     "purple": (150, 0, 255), "magenta": (255, 0, 200), "yellow": (255, 220, 0),
     "orange": (255, 100, 0), "pink": (255, 80, 150),
 }
-POLL_MS = 30000
-RETRY_MS = 60000
 MIN_LUMA = 100  # dark colours are lifted towards white to this, about as bright as Vortex's own blue
-
-
-class Feed:
-    # the latest colour from ThingSpeak channel 1417 over plain HTTP (no TLS handshake to
-    # stall a frame); as in the Gingerbread Clock
-    def __init__(self):
-        from fetch import AsyncFetch
-
-        self.AsyncFetch = AsyncFetch
-        self.api = AsyncFetch("api.thingspeak.com", use_tls=False, timeout=10)
-        self.api.on_complete(self._done)
-        self.api.on_error(self._failed)
-        self.busy = False
-        self.next_at = None
-        self.colour = None
-        self.known = False  # a colour has been read
-
-    def due(self):
-        return self.next_at is None or time.ticks_diff(time.ticks_ms(), self.next_at) >= 0
-
-    def update(self):
-        t = time.ticks_ms()
-        if not self.busy:
-            if not self.due():
-                return
-            try:
-                self.api.fetch("/channels/1417/feeds.json?results=1", interval=0)
-            except Exception:  # noqa: BLE001
-                self.api.reset()
-                self.next_at = time.ticks_add(t, RETRY_MS)
-                return
-            self.busy = True
-        try:
-            status = self.api.update()
-        except Exception as e:  # noqa: BLE001
-            print(NAME + ": cheerlights poll failed:", repr(e))
-            self.busy = False
-            self.next_at = time.ticks_add(t, RETRY_MS)
-            return
-        if status == self.AsyncFetch.DONE or status == self.AsyncFetch.ERROR:
-            self.busy = False
-
-    def _failed(self, fetch):
-        self.next_at = time.ticks_add(time.ticks_ms(), RETRY_MS)
-        return True
-
-    def _done(self, fetch):
-        self.next_at = time.ticks_add(time.ticks_ms(), POLL_MS)
-        try:
-            name = (fetch.to_json()["feeds"][-1].get("field1") or "").strip().lower()
-        except Exception:  # noqa: BLE001
-            return
-        if name in VIVID:
-            self.colour = VIVID[name]
-            self.known = True
 
 
 pair_for = None
@@ -168,21 +112,19 @@ def cheer_pair(rgb):
 
 
 def poll(g, now):
-    # the feed is read only while Vortex is on screen, and a read is only started in the dive
+    # cheer.py reads the colour while Vortex is on screen; a read is only started in the dive
     # between tubes or on the scoreboard after a game (the first read can stall a frame for
     # DNS), never in the seconds it fades in (main.py's fades want short frames)
+    global cheer
     f = K.feed
-    quiet = (ladder_t >= 0 or g.state == parts["game"].HYPER) and time.ticks_diff(now, on_at) > 2500
     if f is None:
-        if not quiet:
-            return
         try:
-            f = K.feed = Feed()
+            f = K.feed = part("cheer").Cheer(NAME)
         except Exception as e:  # noqa: BLE001
             print(NAME + ": no cheerlights:", repr(e))
+            cheer = False
             return
-    if f.busy or (quiet and f.due()):
-        f.update()
+    f.update((ladder_t >= 0 or g.state == parts["game"].HYPER) and time.ticks_diff(now, on_at) > 2500)
 
 
 def part(name):
@@ -281,8 +223,9 @@ def run():
     if cheer:
         poll(g, now)
         f = K.feed
-        if f is not None and f.known:
-            tint = cheer_pair(f.colour)
+        rgb = VIVID.get(f.name) if f is not None else None
+        if rgb is not None:
+            tint = cheer_pair(rgb)
             g.colours = tint
     if ladder_t >= 0:
         ladder_t += dt

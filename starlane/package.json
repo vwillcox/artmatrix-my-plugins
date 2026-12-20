@@ -1,7 +1,7 @@
 {
   "name": "Starlane",
-  "version": "0.2.0",
-  "hash": "6be0d07dbb35",
+  "version": "0.3.0",
+  "hash": "832c7ff26895",
   "description": "A space trader that plays itself in green wireframe: trading, dogfights, docking and a slowly better ship",
   "author": "Vincent Willcox",
   "category": "Scenes",
@@ -14,6 +14,10 @@
     [
       "plugins/starlane/career.mpy",
       "career.mpy"
+    ],
+    [
+      "plugins/starlane/cheer.mpy",
+      "cheer.mpy"
     ],
     [
       "plugins/starlane/config.html",

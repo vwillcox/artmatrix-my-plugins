@@ -31,7 +31,7 @@
   <label>
     <input type="checkbox" name="cheerlights" {{ "checked" if placeholder.cheerlights else "" }}>
     Light shafts in the CheerLights colour
-    <small>CheerLights is one colour that anyone in the world can change (<a href="https://cheerlights.com" target="_blank" rel="noopener noreferrer">cheerlights.com</a>). The shafts of light streaming down from the surface take that colour, and swell as each new one eases in. The jellyfish keep their own colours. The display checks the colour once a minute while the reef is showing. Until it has one, the light stays as it is.</small>
+    <small>CheerLights is one colour that anyone in the world can change (<a href="https://cheerlights.com" target="_blank" rel="noopener noreferrer">cheerlights.com</a>). The shafts of light streaming down from the surface take that colour, and swell as each new one eases in. The jellyfish keep their own colours. On vwillcox's firmware a new colour arrives the moment it is set; otherwise the display checks it every 15 seconds while the reef is showing. Until it has one, the light stays as it is.</small>
   </label>
   <label>
     <input type="checkbox" name="show_fps" {{ "checked" if placeholder.show_fps else "" }}>
@@ -39,7 +39,7 @@
   </label>
   <fieldset>
     <legend>Sound</legend>
-    <small>The crackle of the reef, fish popping and groupers grunting (more of them when the colony is busy), a fish chorus now and then, bubbles as jellyfish hatch, a soft wash with each wave and far-off whale song, played quietly through a Pimoroni Tiny FX W with a speaker on the Art Matrix's Qw/ST port. Without one, nothing happens.</small>
+    <small>Only the sea: calm water moving, waves breaking softly overhead and bubbles rising now and then (and as jellyfish hatch), with a soft wash as each wave passes, played quietly through a Pimoroni Tiny FX W with a speaker on the Art Matrix's Qw/ST port. Without one, nothing happens.</small>
     <div class="presets">
       <label><input type="radio" name="sound" value="on" {{ "checked" if placeholder.sound_level != "off" else "" }}>On</label>
       <label><input type="radio" name="sound" value="off" {{ "checked" if placeholder.sound_level == "off" else "" }}>Off</label>

@@ -1,7 +1,7 @@
 {
   "name": "Advent Calendar",
-  "version": "0.1.0",
-  "hash": "767aac87b7d9",
+  "version": "0.2.0",
+  "hash": "94dce568e7d6",
   "description": "An advent calendar: today's door opens and a little Blender film plays. Needs an SD card for the films",
   "author": "Vincent Willcox",
   "category": "Scenes",
@@ -10,6 +10,10 @@
     [
       "plugins/advent_calendar/__init__.mpy",
       "__init__.mpy"
+    ],
+    [
+      "plugins/advent_calendar/cheer.mpy",
+      "cheer.mpy"
     ],
     [
       "plugins/advent_calendar/config.html",

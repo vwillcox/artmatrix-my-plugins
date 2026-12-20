@@ -1,8 +1,8 @@
 {
   "name": "Luminous Tide",
-  "version": "0.5.0",
-  "hash": "f0b1b77d2943",
-  "description": "Glowing jellyfish with random motion or a JSON feed, CheerLights light and reef sounds",
+  "version": "0.6.0",
+  "hash": "59023c8fd9f3",
+  "description": "Glowing jellyfish with random motion or a JSON feed, CheerLights light and sea sounds",
   "author": "Ash Wu(hSATAC)",
   "category": "Visualisations",
   "requires_internet": false,
@@ -14,6 +14,10 @@
     [
       "plugins/luminous_tide/artsound.mpy",
       "artsound.mpy"
+    ],
+    [
+      "plugins/luminous_tide/cheer.mpy",
+      "cheer.mpy"
     ],
     [
       "plugins/luminous_tide/config.html",

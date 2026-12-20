@@ -1,7 +1,7 @@
 {
   "name": "Weather Scenes",
-  "version": "1.2.0",
-  "hash": "f1a3183df668",
+  "version": "1.3.0",
+  "hash": "5646ee7a84c2",
   "description": "The weather outside, as an animated landscape. With a Tiny FX W on the Qw/ST port, its sounds too: rain, wind, thunder, birds",
   "author": "Vincent Willcox",
   "category": "Information",
@@ -18,6 +18,10 @@
     [
       "plugins/weather_scenes/artsound.mpy",
       "artsound.mpy"
+    ],
+    [
+      "plugins/weather_scenes/cheer.mpy",
+      "cheer.mpy"
     ],
     [
       "plugins/weather_scenes/config.html",

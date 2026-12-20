@@ -107,9 +107,10 @@ def face_colours(pal):
     # the digits' colours: shades of the CheerLights colour once it's known, if it's wanted
     global cheer_seen
     f = K.feed
-    if cheer and f is not None and f.known:
+    rgb = VIVID.get(f.name) if cheer and f is not None else None
+    if rgb is not None:
         cheer_seen = f.serial
-        return shades(f.colour)
+        return shades(rgb)
     return pal
 
 
@@ -279,8 +280,6 @@ VIVID = {
 # the digits' shades of it: (brightness of 256, then towards white of 256), so pieces
 # side by side still read apart and the blocks keep their bevels
 SHADES = ((256, 0), (176, 0), (216, 0), (256, 100), (150, 0), (236, 45))
-POLL_MS = 30000
-RETRY_MS = 60000
 
 
 def shades(rgb):
@@ -294,85 +293,28 @@ def shades(rgb):
     return tuple(out)
 
 
-class Feed:
-    # the latest colour from ThingSpeak channel 1417 over plain HTTP (no TLS handshake to
-    # stall a frame), at most every 30 seconds
-    def __init__(self):
-        from fetch import AsyncFetch
-
-        self.AsyncFetch = AsyncFetch
-        self.api = AsyncFetch("api.thingspeak.com", use_tls=False, timeout=10)
-        self.api.on_complete(self._done)
-        self.api.on_error(self._failed)
-        self.busy = False
-        self.next_at = None
-        self.colour = None
-        self.known = False  # a colour has been read
-        self.serial = 0  # goes up each time the colour changes
-
-    def due(self):
-        return self.next_at is None or time.ticks_diff(time.ticks_ms(), self.next_at) >= 0
-
-    def update(self):
-        t = time.ticks_ms()
-        if not self.busy:
-            if not self.due():
-                return
-            try:
-                self.api.fetch("/channels/1417/feeds.json?results=1", interval=0)
-            except Exception:  # noqa: BLE001
-                self.api.reset()
-                self.next_at = time.ticks_add(t, RETRY_MS)
-                return
-            self.busy = True
-        try:
-            status = self.api.update()
-        except Exception as e:  # noqa: BLE001
-            print(NAME + ": cheerlights poll failed:", repr(e))
-            self.busy = False
-            self.next_at = time.ticks_add(t, RETRY_MS)
-            return
-        if status == self.AsyncFetch.DONE or status == self.AsyncFetch.ERROR:
-            self.busy = False
-
-    def _failed(self, fetch):
-        self.next_at = time.ticks_add(time.ticks_ms(), RETRY_MS)
-        return True
-
-    def _done(self, fetch):
-        self.next_at = time.ticks_add(time.ticks_ms(), POLL_MS)
-        try:
-            feeds = fetch.to_json()["feeds"]
-            name = (feeds[-1].get("field1") or "").strip().lower()
-        except Exception:  # noqa: BLE001
-            return
-        rgb = VIVID.get(name)
-        if rgb is not None and (not self.known or rgb != self.colour):
-            self.colour = rgb
-            self.known = True
-            self.serial += 1
-
-
 def cheer_step(now, left):
-    # the feed is read only while the clock is on screen and at a quiet moment: no digit
+    # a read is started only while the clock is on screen and at a quiet moment: no digit
     # being built or cleared, no bar on its way, not in the seconds before the minute (the
     # first read can stall for a DNS lookup) and not as the clock comes on screen. a new
-    # colour rebuilds the whole time in it, as the hour does
+    # colour rebuilds the whole time in it, as the hour does. cheer.py does the rest
+    global cheer
     quiet = (pending is None and well.over is None and left > 5 and not face.busy()
              and time.ticks_diff(now, on_at) > 2500)
     f = K.feed
     if f is None:
-        if not quiet:
-            return
         try:
-            f = K.feed = Feed()
+            f = K.feed = part("cheer").Cheer(NAME)
         except Exception as e:  # noqa: BLE001
             print(NAME + ": no cheerlights:", repr(e))
+            cheer = False
             return
-    if quiet and f.known and f.serial != cheer_seen:
-        rebuild(face.text(), face_colours(None))  # the frame after the read, not with it
-    elif f.busy or (quiet and f.due()):
-        f.update()
+    if quiet and left < 55 and f.serial != cheer_seen and f.name in VIVID:
+        # the frame after the colour came, not with it, and not in the seconds after a minute
+        # turns, so the new minute is seen built on its own first
+        rebuild(face.text(), face_colours(None))
+    else:
+        f.update(quiet)
 
 
 # ---------------------------------------------------------------- the settings page

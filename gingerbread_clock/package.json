@@ -1,7 +1,7 @@
 {
   "name": "Gingerbread Clock",
-  "version": "0.1.0",
-  "hash": "5b466a86a620",
+  "version": "0.2.0",
+  "hash": "60d153d32f4a",
   "description": "The time piped in royal icing on a gingerbread biscuit: each minute a palette knife scrapes off the changing digit and a piping bag pipes the new one; on the hour a fresh biscuit and a gingerbread man with sprinkles. Icing can follow CheerLights",
   "author": "Vincent Willcox",
   "category": "Information",
@@ -14,6 +14,10 @@
     [
       "plugins/gingerbread_clock/art.bin",
       "art.bin"
+    ],
+    [
+      "plugins/gingerbread_clock/cheer.mpy",
+      "cheer.mpy"
     ],
     [
       "plugins/gingerbread_clock/config.html",

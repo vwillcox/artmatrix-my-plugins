@@ -12,7 +12,10 @@
 # firmware), read as it runs so a change is heard at once; Medium without one.
 #
 # Only changes are sent, plus a "still here" every 400 ms. When update() stops being
-# called (another plugin's turn, the display off) the Tiny FX fades out by itself.
+# called (another plugin's turn, the display off) the Tiny FX fades out by itself. When
+# it starts again after a gap, everything is sent afresh: the beds this plugin wants, and
+# a fade out for every other slot, so nothing another plugin left playing carries on
+# (its "still here" would have kept the Tiny FX from fading it).
 # With no Tiny FX on the port this costs a failed look every 15 seconds and nothing else.
 #
 # The sounds' master copy is on the SD card, in /sd/sounds (WAV files and index.txt,
@@ -34,6 +37,8 @@ PACKET = 0x40
 VOLUME = 60  # the Art Matrix's Sound volume (0-100) when it has no such setting
 LOOK_EVERY = 15000  # ms between looks for a Tiny FX that isn't answering
 KEEP_EVERY = 400
+SLOTS = 4  # the Tiny FX's bed slots
+RESUME_MS = 1000  # no update() for this long: the next one starts afresh
 ACK_WAIT = 300  # ms: give up waiting for a packet to be taken
 SD_DIR = "/sd/sounds"
 CHUNK = 256  # bytes of a file a packet, while copying
@@ -95,6 +100,7 @@ class Sound:
         self.head = bytearray(16)
         self.one = bytearray(1)
         self.quiet = True  # nothing playing that needs stopping
+        self.updated_at = None  # the last update(), None before the first
 
     # ---------------------------------------------------- what the plugin asks for
     def level(self, level):
@@ -118,6 +124,9 @@ class Sound:
     # ---------------------------------------------------- once a frame
     def update(self):
         now = time.ticks_ms()
+        if self.updated_at is None or time.ticks_diff(now, self.updated_at) > RESUME_MS:
+            self.afresh()
+        self.updated_at = now
         self.master = volume() * 5 // 3 if self.on else 0
         if not self.present:
             if time.ticks_diff(now, self.look_at) < 0:
@@ -143,6 +152,13 @@ class Sound:
                 self.sync = None
                 self.synced = False  # try the copy again when it's back
             self.look_at = time.ticks_add(now, 5000)
+
+    def afresh(self):
+        # on screen again: the Tiny FX may have faded this plugin's beds out, or still
+        # play another plugin's, so send every slot as if it held something else
+        self.sent = {slot: ("", -1000) for slot in range(SLOTS)}
+        self.sent_master = -1
+        self.events = []
 
     def cues(self, now):
         lines = []
