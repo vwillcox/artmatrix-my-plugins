@@ -1,7 +1,7 @@
 {
   "name": "New Year Countdown",
-  "version": "0.3.0",
-  "hash": "1ee4e71dfed4",
+  "version": "0.4.0",
+  "hash": "d680b7d176ab",
   "description": "Neon countdown, then fireworks in 10 CheerLights colours",
   "author": "Vincent Willcox",
   "category": "Scenes",
@@ -38,6 +38,10 @@
     [
       "plugins/new_year_countdown/kern.mpy",
       "kern.mpy"
+    ],
+    [
+      "plugins/new_year_countdown/shells.bin",
+      "shells.bin"
     ],
     [
       "plugins/new_year_countdown/thumbnail.png",
