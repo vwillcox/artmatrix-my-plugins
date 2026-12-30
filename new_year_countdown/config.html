@@ -6,6 +6,12 @@
 
 <form class="newyear" method="post" action="/config?plugin={{ plugin }}" data-autosave>
   <fieldset>
+    <legend>Skyline</legend>
+    <select name="city" aria-label="Skyline">{{ placeholder.city_options }}</select>
+    <small>A time zone covers many places, so matching shows its best known city: London for all the UK and Ireland, Paris for Spain. Pick yours to change it</small>
+  </fieldset>
+
+  <fieldset>
     <legend>Midnight</legend>
     <label class="switch"><span>Stay on screen for midnight<small>Once this comes round in the last 10 minutes of the year, it stays on until 3 minutes after midnight. With turns so long that it might not come round in those 10 minutes, shorten them or turn other plugins off for the night</small></span><input type="checkbox" role="switch" name="stay" value="on" {{ "checked" if placeholder.stay else "" }}></label>
   </fieldset>

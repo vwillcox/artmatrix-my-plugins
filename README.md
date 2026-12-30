@@ -26,7 +26,7 @@ firmware-only file keeps your Wi-Fi details, settings and plugins. The
 - **Hedge Run**: A hedgehog, a hedge maze and four foxes: a maze chase that plays itself, with a pilot from beginner to expert
 - **Last Light**: Lighthouse flares guard a harbour town from falling meteors
 - **Mandelbrot**: Dives deep into the Mandelbrot set as its colours flow
-- **New Year Countdown**: A neon countdown to New Year over a night city, stepping up at 30, 20, 10 and 5 seconds, then fireworks in the last ten CheerLights colours
+- **New Year Countdown**: A neon countdown to New Year over your city's night skyline (40 to choose from), stepping up at 30, 20, 10 and 5 seconds, then fireworks in the last ten CheerLights colours
 - **Now Playing Plus**: Spotify as a spinning record, a cassette or glowing art
 - **Rail Clock**: The time inside two rings of sweeping rail chevrons
 - **Ridgeline**: A wireframe tank battle that plays itself
