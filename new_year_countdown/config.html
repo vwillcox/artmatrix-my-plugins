@@ -1,0 +1,19 @@
+<style>
+  /* a switch on the right of its words, as on the board's own settings page */
+  .plugin-config .newyear .switch { display: flex; align-items: center; gap: 1rem; }
+  .plugin-config .newyear .switch > span { flex: 1; }
+</style>
+
+<form class="newyear" method="post" action="/config?plugin={{ plugin }}" data-autosave>
+  <fieldset>
+    <legend>Midnight</legend>
+    <label class="switch"><span>Stay on screen for midnight<small>Once this comes round in the last 10 minutes of the year, it stays on until 3 minutes after midnight. With turns so long that it might not come round in those 10 minutes, shorten them or turn other plugins off for the night</small></span><input type="checkbox" role="switch" name="stay" value="on" {{ "checked" if placeholder.stay else "" }}></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Demo</legend>
+    <label class="switch"><span>Show me now<small>Plays the last half minute and the fireworks each time it comes on. Turn it off before New Year's Eve, or it won't count down to the real midnight</small></span><input type="checkbox" role="switch" name="demo" value="on" {{ "checked" if placeholder.demo else "" }}></label>
+  </fieldset>
+</form>
+
+<p><small>Midnight is by the Art Matrix's own clock and time zone. The ten rockets are the last ten CheerLights colours, oldest on the left and the colour now on the right. Anyone can change it: see cheerlights.com. On New Year's Day it goes on with the fireworks.</small></p>

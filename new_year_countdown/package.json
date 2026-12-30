@@ -1,0 +1,43 @@
+{
+  "name": "New Year Countdown",
+  "version": "0.1.0",
+  "hash": "7365c5415f35",
+  "description": "Neon countdown, then fireworks in 10 CheerLights colours",
+  "author": "Vincent Willcox",
+  "category": "Scenes",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/new_year_countdown/__init__.mpy",
+      "__init__.mpy"
+    ],
+    [
+      "plugins/new_year_countdown/art.bin",
+      "art.bin"
+    ],
+    [
+      "plugins/new_year_countdown/cheer.mpy",
+      "cheer.mpy"
+    ],
+    [
+      "plugins/new_year_countdown/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/new_year_countdown/feed.mpy",
+      "feed.mpy"
+    ],
+    [
+      "plugins/new_year_countdown/font.mpy",
+      "font.mpy"
+    ],
+    [
+      "plugins/new_year_countdown/kern.mpy",
+      "kern.mpy"
+    ],
+    [
+      "plugins/new_year_countdown/thumbnail.png",
+      "thumbnail.png"
+    ]
+  ]
+}

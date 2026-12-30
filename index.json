@@ -11,6 +11,7 @@
     "last_light": "Last Light",
     "luminous_tide": "Luminous Tide",
     "mandelbrot": "Mandelbrot",
+    "new_year_countdown": "New Year Countdown",
     "now_playing_plus": "Now Playing Plus",
     "rail_clock": "Rail Clock",
     "ridgeline": "Ridgeline",
@@ -92,6 +93,12 @@
       "author": "Vincent Willcox",
       "category": "Visualisations",
       "hash": "fd4fba9f2af8"
+    },
+    "new_year_countdown": {
+      "description": "Neon countdown, then fireworks in 10 CheerLights colours",
+      "author": "Vincent Willcox",
+      "category": "Scenes",
+      "hash": "7365c5415f35"
     },
     "now_playing_plus": {
       "description": "Spotify as a spinning record, a cassette or glowing art",
